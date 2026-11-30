@@ -64,8 +64,20 @@ const SECURITY_HEADERS = {
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
-  'Cross-Origin-Resource-Policy': 'same-origin'
-  // Content-Security-Policy et Cache-Control sont defines lors de la reponse.
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  // Isole la page dans son propre groupe de navigation : une fenetre ouverte
+  // par le site ne peut pas manipuler l'onglet d'origine.
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  // Interdit le chargement des ressources Flash/PDF cross-domain.
+  'X-Permitted-Cross-Domain-Policies': 'none',
+  // Evite les fuites de navigation via le prefetch DNS automatique.
+  'X-DNS-Prefetch-Control': 'off',
+  // Desactive l'ancien auditeur XSS des navigateurs, contournable et
+  // remplace par la CSP.
+  'X-XSS-Protection': '0',
+  // Indique aux navigateurs d'isoler la page pour l'isolation de processus.
+  'Origin-Agent-Cluster': '?1'
+  // Content-Security-Policy et Cache-Control sont definis lors de la reponse.
 };
 
 // HSTS : force le HTTPS pendant 2 ans (inclut les sous-domaines).

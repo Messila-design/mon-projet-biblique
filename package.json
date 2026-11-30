@@ -10,8 +10,9 @@
     "test": "node check.js",
     "verify": "node verify.js",
     "audit": "node audit.js",
+    "securite": "node test-securite.js",
     "modele": "node modele.js",
-    "controle": "node generer-partages.js && node check.js && node audit.js && node verify.js && node modele.js"
+    "controle": "node generer-partages.js && node check.js && node audit.js && node verify.js && node test-securite.js && node modele.js"
   },
   "private": true,
   "dependencies": {
