@@ -79,9 +79,12 @@ async function main() {
     assert.ok(nonce && nonce.length >= 16, 'CSP : nonce aleatoire attendu');
     controles += 6;
 
-    // 3. Le nonce est bien injecte sur chaque script inline renvoye.
-    assert.ok(index.corps.includes(`nonce="${nonce}"`), 'Le HTML doit porter le nonce de la reponse');
-    const scriptSansNonce = /<script(?![^>]*\bsrc=)(?![^>]*\bnonce=)/i.test(index.corps);
+    // 3. Le nonce est bien injecte sur les scripts inline des pages de partage.
+    const partage = await attendreStatut('/p/etude-d-elohim-a-dieu.html', 200);
+    const cspPartage = partage.entetes['content-security-policy'];
+    const noncePartage = (cspPartage.match(/'nonce-([^']+)'/) || [])[1];
+    assert.ok(noncePartage && partage.corps.includes(`nonce="${noncePartage}"`), 'Le HTML doit porter le nonce de sa propre reponse');
+    const scriptSansNonce = /<script(?![^>]*\bsrc=)(?![^>]*\bnonce=)/i.test(partage.corps);
     assert.ok(!scriptSansNonce, 'Aucun script inline sans nonce ne doit etre servi');
     controles += 2;
 

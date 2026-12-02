@@ -35,11 +35,10 @@ const CSP_BASE = [
   // Meta Pixel (connect.facebook.net + www.facebook.com), MailerLite (universal,
   // webforms, jQuery, polices) et Cloudflare Web Analytics doivent etre
   // explicitement autorises, sinon leurs ressources sont bloquees.
-  // Le hash autorise le gestionnaire de succes inline injecte par MailerLite
-  // (ml_webform_success_43549979), qui ne peut pas recevoir de nonce avant son
-  // execution. Si le formulaire MailerLite est recree, remplacer ce hash par
+  // Les hash autorisent les scripts inline injectes dynamiquement par MailerLite
+  // et Meta Pixel. Si le formulaire est recree, remplacer le hash concerne par
   // celui indique dans le message CSP de la console.
-  "script-src 'self' https://connect.facebook.net https://assets.mailerlite.com https://assets.mlcdn.com https://groot.mailerlite.com https://static.mailerlite.com https://static.cloudflareinsights.com 'sha256-HznWvJ463XPNa7qy05sbmk+iOkv6Nrevp+DqBaH3jU4='",
+  "script-src 'self' https://connect.facebook.net https://assets.mailerlite.com https://assets.mlcdn.com https://groot.mailerlite.com https://static.mailerlite.com https://static.cloudflareinsights.com 'sha256-HznWvJ463XPNa7qy05sbmk+iOkv6Nrevp+DqBaH3jU4=' 'sha256-KgBYM15BUUfVLAQMmnHRchsk16Wn1JcRc6N0UkyJcNg='",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://assets.mailerlite.com https://assets.mlcdn.com https://fonts.mailerlite.com",
   "font-src 'self' https://fonts.gstatic.com https://assets.mlcdn.com https://assets.mailerlite.com https://fonts.mailerlite.com",
   "img-src 'self' data: blob: https://img.youtube.com https://*.mailerlite.com https://storage.mlcdn.com https://assets.mlcdn.com https://www.facebook.com",
@@ -85,7 +84,7 @@ const SECURITY_HEADERS = {
 const HSTS_HEADER = 'max-age=63072000; includeSubDomains; preload';
 
 function isPublicFile(name) {
-  if (['index.html', 'app.js', 'articles-contenu.js', 'livres-contenu.js'].includes(name)) return true;
+  if (['index.html', 'app.js', 'articles-contenu.js', 'livres-contenu.js', 'mailerlite.js'].includes(name)) return true;
   if (/^p\/[a-z0-9][a-z0-9-]*\.html$/.test(name)) return true;
   if (/^images\/partages\/[^/\\]+\.jpe?g$/i.test(name)) return true;
   if (/^(?:images|images - la croix)\/[^/\\]+\.(?:png|jpe?g|webp|gif|ico|svg)$/i.test(name)) return true;

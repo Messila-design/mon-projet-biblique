@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const root = __dirname;
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const codeFiles = ['app.js', 'articles-contenu.js', 'serve.js'];
+const codeFiles = ['app.js', 'articles-contenu.js', 'livres-contenu.js', 'mailerlite.js', 'serve.js'];
 
 for (const file of codeFiles) {
   const source = fs.readFileSync(path.join(root, file), 'utf8');

@@ -13,7 +13,7 @@ const {
 } = require('./publications');
 
 const root = __dirname;
-const files = ['app.js', 'articles-contenu.js'];
+const files = ['app.js', 'articles-contenu.js', 'livres-contenu.js', 'mailerlite.js'];
 
 for (const file of files) {
   const filePath = path.join(root, file);
@@ -83,8 +83,14 @@ if (liensInvalides.length) {
 if (/lamed\.code/i.test(html)) {
   throw new Error('index.html référence encore le domaine inexistant lamed.code.');
 }
-if (!/<meta http-equiv="Content-Security-Policy"/.test(html)) {
+const cspStatique = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
+if (!cspStatique) {
   throw new Error('index.html doit définir une politique de sécurité du contenu (CSP).');
+}
+const scriptSrcStatique = cspStatique[1].split(';').map(directive => directive.trim())
+  .find(directive => directive.startsWith('script-src '));
+if (!scriptSrcStatique || /'unsafe-inline'/.test(scriptSrcStatique)) {
+  throw new Error('La CSP statique doit interdire les scripts inline non signés.');
 }
 if (!/<meta name="referrer" content="strict-origin-when-cross-origin">/.test(html)) {
   throw new Error('index.html doit définir une politique de référent stricte.');

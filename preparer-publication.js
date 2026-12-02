@@ -11,7 +11,8 @@ const FICHIERS = [
   'index.html',
   'app.js',
   'articles-contenu.js',
-  'livres-contenu.js'
+  'livres-contenu.js',
+  'mailerlite.js'
 ];
 
 const DOSSIERS = [
