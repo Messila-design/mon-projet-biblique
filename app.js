@@ -2814,7 +2814,23 @@ function initModeNuit(){
   toggle.addEventListener('click', () => appliquer(!actif));
 }
 
+/* ---------- Bouton « retour en haut » ---------- */
+function initRetourHaut(){
+  const bouton = document.getElementById('retour-haut');
+  if(!bouton) return;
+
+  const mettreAJour = () => bouton.classList.toggle('is-visible', window.scrollY > 700);
+  window.addEventListener('scroll', mettreAJour, { passive: true });
+  mettreAJour();
+
+  bouton.addEventListener('click', () => {
+    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' });
+  });
+}
+
 initRecherche();
 initTaillePolice();
 initModeNuit();
+initRetourHaut();
 activerAncresInternes();

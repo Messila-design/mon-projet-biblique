@@ -3570,6 +3570,641 @@
         gap: 16px 24px;
       }
     }
+
+    /* ====================================================================
+     DESIGN « FINESSE » (couche finale, surcharge les styles ci-dessus)
+     Simple et délicat : mêmes tailles de texte qu'à l'origine, graisses
+     plus légères, cartes sans cadre, filets fins.
+     Supprimer ce bloc rétablit l'ancien rendu.
+     ==================================================================== */
+    :root {
+      --radius: 16px;
+    }
+
+    :where(h1, h2, h3, h4) {
+      text-wrap: balance;
+    }
+
+    /* --- Navigation : pastille discrète sur la page en cours --- */
+    @media (min-width:1024px) {
+      nav.header-nav {
+        gap: 4px;
+      }
+    }
+
+    nav.header-nav a {
+      padding: 7px 12px;
+      border-radius: 999px;
+      transition: color .25s var(--ease), background .25s var(--ease);
+    }
+
+    nav.header-nav a:hover,
+    nav.header-nav a.active {
+      background: var(--secondary);
+    }
+
+    nav.header-nav a.active {
+      font-weight: 500;
+    }
+
+    nav.header-nav a.active::after {
+      display: none;
+    }
+
+    nav.header-nav .nav-newsletter {
+      margin-left: 12px;
+      font-weight: 500;
+      box-shadow: none;
+    }
+
+    /* --- Grand format : texte posé sur l'image complète (grands écrans) --- */
+    @media (min-width:1024px) {
+      .mag-hero-grid {
+        align-items: stretch;
+      }
+
+      #mag-lead-slot,
+      .mag-lead {
+        height: 100%;
+      }
+
+      .mag-lead {
+        position: relative;
+        border-radius: var(--radius);
+        overflow: hidden;
+        min-height: 560px;
+        box-shadow: var(--shadow-card);
+      }
+
+      .mag-lead-thumb {
+        position: absolute;
+        inset: 0;
+        aspect-ratio: auto;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .mag-lead-thumb::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(8, 12, 20, 0) 25%, rgba(8, 12, 20, .55) 55%, rgba(8, 12, 20, .85) 100%);
+        pointer-events: none;
+      }
+
+      .mag-lead-body {
+        position: relative;
+        margin-top: auto;
+        padding: 40px 40px 34px;
+        color: #FFFFFF;
+      }
+
+      .mag-lead-body .kicker-pill {
+        color: #FFFFFF;
+        background: rgba(255, 255, 255, .14);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+      }
+
+      .mag-lead-title {
+        text-shadow: 0 1px 16px rgba(0, 0, 0, .35);
+      }
+
+      .mag-lead-excerpt {
+        color: rgba(255, 255, 255, .82);
+        max-width: 60ch;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .mag-lead-meta {
+        color: rgba(255, 255, 255, .7);
+        border-top-color: rgba(255, 255, 255, .18);
+      }
+
+      .mag-lead-meta .read-badge {
+        color: inherit;
+      }
+
+      .mag-lead-link {
+        color: #FFFFFF;
+        border-color: rgba(255, 255, 255, .6);
+      }
+
+      .mag-lead:hover .mag-lead-title,
+      .mag-lead:hover .mag-lead-link {
+        color: #E6CBA4;
+        border-color: #E6CBA4;
+      }
+    }
+
+    /* Petits écrans : image au-dessus, titre doré au survol */
+    @media (max-width:1023px) {
+      .mag-lead-thumb {
+        border-radius: var(--radius);
+      }
+
+      .mag-lead:hover .mag-lead-title {
+        color: var(--or-doux);
+      }
+    }
+
+    /* --- « Cahier du Moment » : encadré conservé, liste épurée --- */
+    .mag-sidebar-head {
+      border-bottom-width: 1px;
+    }
+
+    .mag-sidebar-head h3 {
+      font-weight: 400;
+      font-style: italic;
+    }
+
+    .mag-side-num {
+      font-size: 26px;
+      font-weight: 300;
+      opacity: .7;
+      transition: opacity .3s var(--ease);
+    }
+
+    .mag-side-link:hover .mag-side-num {
+      opacity: 1;
+    }
+
+    .mag-side-title {
+      font-size: 19px;
+      font-weight: 400;
+    }
+
+    /* --- En-têtes de section : plus légers --- */
+    .section-head-row h2 {
+      font-size: 34px;
+      font-weight: 300;
+      letter-spacing: -.01em;
+    }
+
+    .section-head-row .archive-link {
+      font-weight: 500;
+    }
+
+    /* --- Cartes sans cadre, image arrondie --- */
+    .mag-grid-3 {
+      gap: 48px 32px;
+    }
+
+    .mag-card {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      border-radius: 0;
+      overflow: visible;
+    }
+
+    .mag-card:hover {
+      box-shadow: none;
+      transform: none;
+    }
+
+    .mag-card-thumb {
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+      transition: box-shadow .4s var(--ease), transform .4s var(--ease);
+    }
+
+    .mag-card:not(.mag-card-upcoming):hover .mag-card-thumb {
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-3px);
+    }
+
+    .mag-card-body {
+      padding: 20px 2px 0;
+    }
+
+    .mag-card-title {
+      font-size: 21px;
+    }
+
+    .mag-card:hover .mag-card-title {
+      color: var(--foreground);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 5px;
+      text-decoration-color: var(--hairline-strong);
+    }
+
+    .mag-card-desc {
+      font-size: 13.5px;
+    }
+
+    .mag-card-footer {
+      border-top: none;
+      padding-top: 0;
+      margin-top: 14px;
+    }
+
+    .mag-card-cta {
+      font-weight: 500;
+    }
+
+    /* --- Études : sans cadre --- */
+    .mag-etude-item {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      align-items: center;
+    }
+
+    .mag-etude-item:hover {
+      box-shadow: none;
+      transform: none;
+    }
+
+    .mag-etude-thumb {
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-card);
+      transition: box-shadow .4s var(--ease), transform .4s var(--ease);
+    }
+
+    .mag-etude-item:hover .mag-etude-thumb {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card-hover);
+    }
+
+    .mag-etude-title {
+      font-weight: 400;
+    }
+
+    /* --- Vidéos --- */
+    .video-card {
+      border-radius: var(--radius);
+    }
+
+    /* --- Épigraphe : plus légère --- */
+    .mag-epigraph-glyph {
+      width: auto;
+      height: auto;
+      border: none;
+      background: none;
+      box-shadow: none;
+      font-size: 30px;
+      margin-bottom: 18px;
+    }
+
+    .mag-epigraph-quote {
+      font-weight: 300;
+    }
+
+    /* Grand ל doré en filigrane derrière la citation */
+    .mag-epigraph-section {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mag-epigraph-section::before {
+      content: 'ל';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -54%);
+      font-family: var(--font-serif);
+      font-size: clamp(320px, 42vw, 560px);
+      line-height: 1;
+      color: var(--or-doux);
+      opacity: .07;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .mag-epigraph-box {
+      position: relative;
+    }
+
+    @media (min-width:768px) {
+      .mag-epigraph-quote {
+        font-size: 32px;
+      }
+    }
+
+    /* --- Lettre de Laméd : encart teinté, sans ombre --- */
+    .mag-newsletter-card {
+      background: var(--secondary);
+      border: none;
+      box-shadow: none;
+      border-radius: 24px;
+    }
+
+    .mag-nl-text h3 {
+      font-size: 30px;
+      font-weight: 300;
+    }
+
+    .mag-newsletter-card::before {
+      color: var(--accent-kicker);
+      opacity: .07;
+    }
+
+    /* --- Boutons : graisse plus fine --- */
+    .btn {
+      font-weight: 500;
+    }
+    /* --- Doré doux pour les survols --- */
+    :root {
+      --or-doux: #B8895A;
+    }
+
+    html.theme-night {
+      --or-doux: #D4AD82;
+    }
+
+    .mag-card:hover .mag-card-title {
+      color: var(--or-doux);
+      text-decoration: none;
+    }
+
+    .mag-side-link:hover .mag-side-title,
+    .mag-etude-item:hover .mag-etude-title {
+      color: var(--or-doux);
+    }
+
+    .mag-side-link:hover .mag-side-num {
+      color: var(--or-doux);
+    }
+
+    /* ====================================================================
+     ONGLETS : Études, Articles, Livres, Mémoire, À propos, lecture
+     ==================================================================== */
+
+    /* Listes (études, livres, articles) */
+    .etude-row .num,
+    .article-row .num {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 300;
+      letter-spacing: 0;
+      color: var(--accent-kicker);
+      opacity: .75;
+      transition: opacity .3s var(--ease);
+    }
+
+    .etude-row .body .title,
+    .article-row .title {
+      font-weight: 400;
+      transition: color .3s var(--ease);
+    }
+
+    .etude-row:hover .body .title,
+    .article-row:hover .title {
+      color: var(--or-doux);
+    }
+
+    .etude-row:hover .num,
+    .article-row:hover .num {
+      opacity: 1;
+    }
+
+    .etude-row .arrow {
+      transition: transform .3s var(--ease), color .3s var(--ease);
+    }
+
+    .etude-row:hover .arrow {
+      color: var(--or-doux);
+    }
+
+    .article-row {
+      transition: padding .3s var(--ease);
+    }
+
+    .article-row-published:hover {
+      padding-left: 8px;
+    }
+
+    .article-row .eyebrow {
+      color: var(--accent-kicker);
+      font-weight: 500;
+    }
+
+    /* Mémoire : dossiers plus légers */
+    .archive-folder {
+      border-radius: var(--radius);
+      box-shadow: none;
+      transition: border-color .3s var(--ease), transform .3s var(--ease);
+    }
+
+    .archive-folder:hover {
+      box-shadow: none;
+      border-color: var(--or-doux);
+      transform: translateY(-2px);
+    }
+
+    .archive-folder .folder-icon {
+      color: var(--muted-foreground);
+      transition: color .3s var(--ease);
+    }
+
+    .archive-folder .folder-icon svg path:first-child {
+      fill: var(--secondary);
+    }
+
+    .archive-folder:hover .folder-icon,
+    .archive-folder:hover .folder-name {
+      color: var(--or-doux);
+    }
+
+    .archive-folder .folder-name {
+      font-weight: 400;
+      transition: color .3s var(--ease);
+    }
+
+    /* À propos */
+    #apropos h2 {
+      font-weight: 300;
+    }
+
+    #apropos .apropos-img {
+      border-radius: var(--radius);
+      border: none;
+    }
+
+    #apropos .copy p:last-child {
+      padding-left: 20px;
+      border-left: 1px solid var(--or-doux);
+      font-family: var(--font-serif);
+      color: var(--foreground);
+    }
+
+    /* Pages de lecture */
+    .article-section {
+      color: var(--accent-kicker);
+    }
+
+    .etude-article-img,
+    .article-article-img {
+      border-radius: var(--radius);
+      border: none;
+    }
+
+    .etude-article-corps blockquote {
+      border-left-color: var(--or-doux);
+      border-left-width: 1px;
+    }
+
+    .etude-toc-col a:hover {
+      color: var(--or-doux);
+      border-color: transparent;
+    }
+
+    .etude-toc-col a.active {
+      color: var(--or-doux);
+      font-weight: 500;
+    }
+
+    /* ====================================================================
+     DÉTAILS DE LECTURE : lettrine, ornement, fil de lecture,
+     apparition douce, bouton « retour en haut »
+     ==================================================================== */
+
+    /* Lettrine dorée au début de chaque étude, article ou livre */
+    .etude-article-corps > p:first-of-type::first-letter {
+      float: left;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-style: normal;
+      font-size: 3.3em;
+      line-height: .85;
+      padding: 6px 10px 0 0;
+      color: var(--or-doux);
+    }
+
+    /* Petit ל doré au-dessus de chaque chapitre */
+    .etude-article-corps h3::before {
+      content: 'ל';
+      display: block;
+      margin: 0 0 22px;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 400;
+      font-style: normal;
+      line-height: 1;
+      color: var(--or-doux);
+      opacity: .8;
+    }
+
+    /* Fil de lecture doré en haut de l'écran (pages de lecture) */
+    @keyframes lamed-progression {
+      from {
+        transform: scaleX(0);
+      }
+
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    @supports (animation-timeline: scroll()) {
+
+      #lire-etude::before,
+      #lire-article::before,
+      #lire-livre::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 70;
+        height: 2px;
+        background: var(--or-doux);
+        transform-origin: 0 50%;
+        pointer-events: none;
+        animation: lamed-progression linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+
+    /* Apparition douce au défilement */
+    @keyframes lamed-apparition {
+      from {
+        opacity: 0;
+        translate: 0 18px;
+      }
+
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+
+        .mag-card:not(.is-announcement-arriving),
+        .mag-etude-item,
+        .video-card,
+        .etude-row,
+        .article-row,
+        .archive-folder,
+        .mag-newsletter-card {
+          animation: lamed-apparition linear both;
+          animation-timeline: view();
+          animation-range: entry 0% entry 35%;
+        }
+      }
+    }
+
+    /* Bouton « retour en haut » */
+    .retour-haut {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 40;
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 50%;
+      background: var(--card);
+      color: var(--foreground);
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: opacity .3s var(--ease), transform .3s var(--ease), visibility .3s, color .25s var(--ease), border-color .25s var(--ease);
+    }
+
+    .retour-haut.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+
+    .retour-haut:hover {
+      color: var(--or-doux);
+      border-color: var(--or-doux);
+    }
+
+    .retour-haut:focus-visible {
+      outline: 2px solid var(--foreground);
+      outline-offset: 2px;
+    }
+
+    .retour-haut svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    @media (max-width:640px) {
+      .retour-haut {
+        right: 16px;
+        bottom: 16px;
+      }
+    }
+
   </style>
   <!-- Meta Pixel Code -->
   <script>
@@ -4113,6 +4748,14 @@
       <img id="image-zoom-image" class="image-zoom-image" src="" alt="">
     </div>
   </div>
+
+  <button type="button" class="retour-haut" id="retour-haut" aria-label="Revenir en haut de la page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+      stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V5" />
+      <path d="m5 12 7-7 7 7" />
+    </svg>
+  </button>
 
   <footer class="site-footer">
     <div class="footer-inner">
