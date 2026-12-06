@@ -2410,6 +2410,12 @@ function afficherOnglet(id){
     if(actif) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
+  // Sur téléphone, le menu défile horizontalement : ramener l'onglet actif en vue.
+  const navEntete = document.querySelector('nav.header-nav');
+  const lienActif = navEntete && navEntete.querySelector('a.active');
+  if(lienActif && navEntete.scrollWidth > navEntete.clientWidth){
+    navEntete.scrollTo({ left: Math.max(0, lienActif.offsetLeft - navEntete.offsetLeft - 16), behavior: 'smooth' });
+  }
 }
 
 function defilerVersElement(cible, comportement){

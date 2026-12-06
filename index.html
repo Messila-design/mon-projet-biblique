@@ -4205,6 +4205,93 @@
       }
     }
 
+    /* ---------- Ajustements responsive (téléphones & tablettes) ---------- */
+
+    /* Lecture d'une étude : une seule colonne qui ne dépasse jamais l'écran.
+       Sans minmax(0, 1fr), une note ou un titre de sommaire trop long élargissait
+       la grille à plus de 1000px et le texte était coupé sur téléphone. */
+    @media (max-width:1023px) {
+
+      .etude-layout,
+      .etude-layout.sans-sommaire {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .etude-toc-col,
+    .etude-notes-col {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    /* Carnet d'études (accueil) : la carte reste dans l'écran même à 320px. */
+    @media (max-width:767px) {
+      .mag-etudes-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .mag-etude-item {
+        min-width: 0;
+      }
+
+      .mag-etude-meta {
+        flex-wrap: wrap;
+        row-gap: 2px;
+      }
+    }
+
+    @media (max-width:360px) {
+      .mag-etude-item {
+        gap: 14px;
+      }
+
+      .mag-etude-thumb {
+        width: 96px;
+        height: 96px;
+      }
+    }
+
+    /* Menu principal défilant : léger fondu à droite pour signaler la suite. */
+    @media (max-width:1023px) {
+      nav.header-nav {
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+        mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+        scroll-padding-inline: 16px;
+      }
+
+      nav.header-nav::after {
+        content: '';
+        flex: 0 0 12px;
+      }
+    }
+
+    /* Barre d'outils : recherche sur une ligne, police et ambiance côte à côte. */
+    @media (max-width:767px) {
+      .reading-tools-inner {
+        padding: 10px 16px;
+        gap: 10px 16px;
+      }
+
+      .reading-tools-group {
+        width: auto;
+      }
+
+      .reading-tools-group:first-child {
+        width: 100%;
+      }
+    }
+
+    /* Pied de page : les mentions passent à la ligne et ne glissent pas sous le bouton « retour en haut ». */
+    @media (max-width:640px) {
+      .footer-bottom span {
+        overflow-wrap: anywhere;
+      }
+
+      footer {
+        padding-bottom: 56px;
+      }
+    }
+
   </style>
   <!-- Meta Pixel Code -->
   <script>
