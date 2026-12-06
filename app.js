@@ -2599,11 +2599,28 @@ function initNewsletterPopup(){
     cadre.appendChild(closeBtn);
   }
 
+  // Le titre fourni par MailerLite contient une faute (« Newslette ») : on la corrige à l'affichage.
+  function corrigerTitre(){
+    popup.querySelectorAll('h4').forEach(titre => {
+      const parcours = document.createTreeWalker(titre, NodeFilter.SHOW_TEXT);
+      while(parcours.nextNode()){
+        const noeud = parcours.currentNode;
+        const corrige = noeud.data.replace(/\bNewslette\b/g, 'Newsletter');
+        if(corrige !== noeud.data) noeud.data = corrige;
+      }
+    });
+  }
+
+  function preparerFormulaire(){
+    placerCroixDansCadre();
+    corrigerTitre();
+  }
+
   openButtons.forEach(button => button.addEventListener('click', ouvrir));
   closeBtn.addEventListener('click', fermer);
-  const observateurFormulaire = new MutationObserver(placerCroixDansCadre);
+  const observateurFormulaire = new MutationObserver(preparerFormulaire);
   observateurFormulaire.observe(popup, { childList:true, subtree:true });
-  placerCroixDansCadre();
+  preparerFormulaire();
   timer = setTimeout(ouvrir, 10000);
 }
 
