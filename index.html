@@ -190,12 +190,14 @@
       --secondary-hover: #EAE4D6;
       --accent-kicker: #94633E;
       --accent-kicker-bg: rgba(148, 99, 62, 0.08);
+      --or-doux: #B8895A;
+      --or-doux-bg: rgba(184, 137, 90, 0.12);
       --muted-foreground: #5C697A;
       --hairline: rgba(17, 27, 43, 0.09);
       --hairline-strong: rgba(17, 27, 43, 0.18);
       --card: #FFFFFF;
-      --header-background: rgba(250, 248, 245, 0.92);
-      --radius: 14px;
+      --header-background: rgba(250, 248, 245, 0.88);
+      --radius: 16px;
       --radius-sm: 8px;
       --shadow-card: 0 2px 4px rgba(17, 27, 43, 0.02), 0 10px 30px rgba(17, 27, 43, 0.05);
       --shadow-card-hover: 0 6px 20px rgba(17, 27, 43, 0.07), 0 24px 56px rgba(17, 27, 43, 0.11);
@@ -214,11 +216,13 @@
       --secondary-hover: #1E2B3E;
       --accent-kicker: #CBA078;
       --accent-kicker-bg: rgba(203, 160, 120, 0.12);
+      --or-doux: #D4AD82;
+      --or-doux-bg: rgba(212, 173, 130, 0.14);
       --muted-foreground: #9AA8BB;
       --hairline: rgba(229, 222, 208, 0.12);
       --hairline-strong: rgba(229, 222, 208, 0.24);
       --card: #121C2B;
-      --header-background: rgba(13, 21, 32, 0.92);
+      --header-background: rgba(13, 21, 32, 0.88);
       --shadow-card: 0 2px 4px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
       --shadow-card-hover: 0 6px 20px rgba(0, 0, 0, 0.4), 0 24px 56px rgba(0, 0, 0, 0.48);
     }
@@ -366,60 +370,161 @@
       }
     }
 
-    /* ---------- Barre d'outils (recherche + taille de police) ---------- */
-    .reading-tools {
-      border-bottom: 1px solid var(--hairline);
-      background: var(--card);
-      transition: background .3s var(--ease);
+    /* ---------- Outils intégrés (Préférences, Recherche modale, Menu mobile) ---------- */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      position: relative;
     }
 
-    .reading-tools-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 10px 24px;
+    .icon-pill-btn {
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 12px;
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--foreground);
+      cursor: pointer;
+      font: 500 12.5px var(--font-sans);
+      transition: border-color .2s var(--ease), background .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
+    }
+
+    .icon-pill-btn:hover {
+      border-color: var(--or-doux);
+      background: var(--secondary);
+    }
+
+    .icon-pill-btn[aria-expanded="true"] {
+      border-color: var(--or-doux);
+      background: var(--secondary);
+    }
+
+    .icon-pill-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .search-kbd {
+      display: none;
+      font-size: 10.5px;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      color: var(--muted-foreground);
+      border: 1px solid var(--hairline);
+      border-radius: 5px;
+      padding: 1px 5px;
+      background: var(--background);
+      line-height: 1.3;
+    }
+
+    @media (min-width:1100px) {
+      .search-kbd {
+        display: inline-block;
+      }
+    }
+
+    .search-btn-label {
+      display: none;
+    }
+
+    @media (min-width:640px) {
+      .search-btn-label {
+        display: inline;
+      }
+    }
+
+    /* Popover préférences d'affichage (Aa + Mode nuit) */
+    .prefs-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 264px;
+      padding: 16px;
+      background: var(--card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card-hover);
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .prefs-popover.is-open {
+      display: flex;
+    }
+
+    .prefs-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
+      gap: 12px;
     }
 
-    .reading-tools-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .reading-tools-label {
-      font-size: 10px;
-      letter-spacing: .2em;
+    .prefs-label {
+      font-size: 11px;
+      letter-spacing: .16em;
       text-transform: uppercase;
       font-weight: 600;
       color: var(--muted-foreground);
     }
 
+    /* Modale de recherche éditoriale */
+    .search-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: min(12vh, 96px) 16px 24px;
+      background: rgba(10, 17, 28, 0.56);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .search-modal.is-open {
+      display: flex;
+    }
+
+    .search-modal-dialog {
+      width: 100%;
+      max-width: 620px;
+      background: var(--card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
     .search-form-wrap {
       position: relative;
-      flex: 1;
-      max-width: 380px;
-      min-width: 200px;
+      width: 100%;
     }
 
     .search-form {
       display: flex;
       align-items: center;
-      gap: 6px;
-      background: var(--background);
-      border: 1px solid var(--hairline);
-      border-radius: 999px;
-      padding: 5px 8px 5px 16px;
+      gap: 10px;
+      background: var(--card);
+      border-bottom: 1px solid var(--hairline);
+      padding: 14px 16px;
       width: 100%;
-      transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
     }
 
-    .search-form:focus-within {
-      border-color: var(--accent-kicker);
-      box-shadow: 0 0 0 3px var(--accent-kicker-bg);
+    .search-form-icon {
+      color: var(--accent-kicker);
+      display: inline-flex;
+      flex-shrink: 0;
     }
 
     .search-form input {
@@ -427,43 +532,41 @@
       background: transparent;
       outline: none;
       font-family: var(--font-sans);
-      font-size: 13px;
+      font-size: 15px;
       color: var(--foreground);
       width: 100%;
     }
 
-    .search-form button {
-      width: 30px;
+    .search-form input::placeholder {
+      color: var(--muted-foreground);
+    }
+
+    .search-form button[type="submit"] {
+      display: none;
+    }
+
+    .search-modal-close {
       height: 30px;
-      border-radius: 50%;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--hairline);
-      background: var(--card);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      background: var(--secondary);
+      color: var(--muted-foreground);
+      font: 500 11px var(--font-sans);
       cursor: pointer;
-      color: var(--foreground);
       flex-shrink: 0;
       transition: all .2s var(--ease);
     }
 
-    .search-form button:hover {
-      background: var(--primary);
-      color: var(--primary-foreground);
+    .search-modal-close:hover {
+      color: var(--foreground);
+      border-color: var(--hairline-strong);
     }
 
     .search-results {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: calc(100% + 8px);
       background: var(--card);
-      border: 1px solid var(--hairline);
-      border-radius: 12px;
-      box-shadow: var(--shadow-card-hover);
-      max-height: 380px;
+      max-height: min(58vh, 420px);
       overflow-y: auto;
-      z-index: 60;
       display: none;
     }
 
@@ -473,12 +576,18 @@
 
     .search-result-item {
       display: block;
-      padding: 12px 16px;
+      padding: 14px 18px;
       border-bottom: 1px solid var(--hairline);
       text-decoration: none;
       color: var(--foreground);
       font-size: 14px;
       transition: background .15s var(--ease);
+    }
+
+    .search-result-item strong {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 500;
     }
 
     .search-result-item:last-child {
@@ -501,11 +610,22 @@
       font-weight: 500;
     }
 
-    .search-result-empty {
-      padding: 16px;
+    .search-result-empty,
+    .search-hints {
+      padding: 20px 18px;
       font-size: 13px;
       color: var(--muted-foreground);
       text-align: center;
+    }
+
+    .search-hints {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      font-size: 12px;
+      background: var(--secondary);
     }
 
     .font-size-tools {
@@ -554,11 +674,11 @@
     }
 
     .theme-toggle {
-      min-height: 36px;
+      min-height: 34px;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 14px;
+      padding: 5px 14px;
       border: 1px solid var(--hairline);
       border-radius: 999px;
       background: var(--background);
@@ -576,13 +696,14 @@
     }
 
     .theme-toggle .theme-icon {
-      font-size: 15px;
+      font-size: 14px;
       line-height: 1;
     }
 
     .font-size-tools button:focus-visible,
-    .theme-toggle:focus-visible {
-      outline: 2px solid var(--foreground);
+    .theme-toggle:focus-visible,
+    .icon-pill-btn:focus-visible {
+      outline: 2px solid var(--or-doux);
       outline-offset: 2px;
     }
 
@@ -683,17 +804,18 @@
       z-index: 50;
       border-bottom: 1px solid var(--hairline);
       background: var(--header-background);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
 
     .header-inner {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 16px 24px;
+      padding: 12px 24px;
       display: flex;
-      flex-direction: column;
-      align-items: stretch;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
       gap: 16px;
       min-width: 0;
     }
@@ -701,9 +823,10 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
       text-decoration: none;
       line-height: 1;
+      flex-shrink: 0;
     }
 
     .brand-mark {
@@ -711,21 +834,22 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      width: 48px;
-      height: 48px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       border: 1px solid var(--hairline-strong);
       background: var(--card);
       box-shadow: var(--shadow-card);
       font-family: var(--font-serif);
-      font-size: 26px;
+      font-size: 23px;
       color: var(--foreground);
-      transition: transform .3s var(--ease), border-color .3s var(--ease);
+      transition: transform .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease);
     }
 
     .brand:hover .brand-mark {
       transform: scale(1.05);
-      border-color: var(--accent-kicker);
+      border-color: var(--or-doux);
+      color: var(--or-doux);
     }
 
     .brand-text {
@@ -735,103 +859,221 @@
 
     .brand-text .name {
       font-family: var(--font-serif);
-      font-size: 30px;
+      font-size: 26px;
       letter-spacing: -.02em;
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .brand-text .eyebrow {
-      margin-top: 4px;
-      font-size: 10px;
-      letter-spacing: .2em;
+      margin-top: 3px;
+      font-size: 9.5px;
+      letter-spacing: .18em;
       text-transform: uppercase;
       color: var(--muted-foreground);
       font-weight: 500;
     }
 
+    @media (max-width:480px) {
+      .brand-text .eyebrow {
+        display: none;
+      }
+    }
+
     nav.header-nav {
-      display: flex;
+      display: none;
       align-items: center;
-      gap: 28px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      font-size: 14px;
+      gap: 4px;
+      font-size: 13.5px;
       font-weight: 500;
       color: var(--muted-foreground);
       white-space: nowrap;
-      scrollbar-width: none;
       min-width: 0;
-      max-width: 100%;
-    }
-
-    nav.header-nav::-webkit-scrollbar {
-      display: none;
     }
 
     nav.header-nav a {
       text-decoration: none;
-      transition: color .25s var(--ease);
+      transition: color .25s var(--ease), background .25s var(--ease);
       flex-shrink: 0;
       position: relative;
-      padding: 6px 0;
+      padding: 7px 12px;
+      border-radius: 999px;
     }
 
     nav.header-nav a:hover {
       color: var(--foreground);
+      background: var(--secondary);
     }
 
     nav.header-nav a.active,
-    nav.footer-nav a.active {
+    nav.footer-nav a.active,
+    .mobile-drawer-nav a.active {
       color: var(--foreground);
-      font-weight: 600;
+      font-weight: 500;
     }
 
-    nav.header-nav a.active::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: var(--accent-kicker);
-      border-radius: 2px;
+    nav.header-nav a.active {
+      background: var(--secondary);
     }
 
     .nav-newsletter {
       flex-shrink: 0;
       border: 1px solid var(--primary);
       border-radius: 999px;
-      padding: 9px 22px;
+      padding: 8px 18px;
       background: var(--primary);
       color: var(--primary-foreground);
       cursor: pointer;
-      font: 600 13px var(--font-sans);
-      letter-spacing: .04em;
+      font: 500 12.5px var(--font-sans);
+      letter-spacing: .03em;
       transition: all .25s var(--ease);
-      box-shadow: 0 2px 8px rgba(17, 27, 43, 0.12);
     }
 
     .nav-newsletter:hover {
       opacity: .92;
       transform: translateY(-1px);
-      box-shadow: 0 4px 14px rgba(17, 27, 43, 0.18);
+    }
+
+    .header-actions .nav-newsletter {
+      display: none;
+    }
+
+    .mobile-menu-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--foreground);
+      cursor: pointer;
+      transition: border-color .2s var(--ease), background .2s var(--ease);
+    }
+
+    .mobile-menu-btn:hover {
+      border-color: var(--or-doux);
+      background: var(--secondary);
+    }
+
+    @media (min-width:1024px) and (max-width:1139px) {
+      .search-btn-label {
+        display: none;
+      }
+
+      nav.header-nav a {
+        padding: 6px 9px;
+        font-size: 13px;
+      }
     }
 
     @media (min-width:1024px) {
       .header-inner {
-        height: 88px;
+        height: 76px;
         padding: 0 24px;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        gap: 32px;
+        gap: 24px;
       }
 
       nav.header-nav {
-        gap: 36px;
-        overflow: visible;
-        padding-bottom: 0;
+        display: flex;
       }
+
+      .header-actions .nav-newsletter {
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .mobile-menu-btn {
+        display: none;
+      }
+    }
+
+    /* Tiroir de navigation mobile */
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 1050;
+      display: none;
+      justify-content: flex-end;
+      background: rgba(10, 17, 28, 0.48);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .mobile-drawer.is-open {
+      display: flex;
+    }
+
+    .mobile-drawer-panel {
+      width: min(340px, 88vw);
+      height: 100%;
+      background: var(--background);
+      border-left: 1px solid var(--hairline);
+      padding: 20px 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      overflow-y: auto;
+      box-shadow: -16px 0 48px rgba(0, 0, 0, 0.2);
+    }
+
+    .mobile-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .mobile-drawer-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-serif);
+      font-size: 22px;
+    }
+
+    .mobile-drawer-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--hairline);
+      background: var(--card);
+      color: var(--foreground);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .mobile-drawer-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mobile-drawer-nav a {
+      text-decoration: none;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      color: var(--muted-foreground);
+      transition: background .2s var(--ease), color .2s var(--ease);
+    }
+
+    .mobile-drawer-nav a:hover,
+    .mobile-drawer-nav a.active {
+      background: var(--secondary);
+      color: var(--foreground);
+    }
+
+    .mobile-drawer-footer {
+      margin-top: auto;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
     /* ---------- Typographie & Éléments Éditoriaux Communs ---------- */
@@ -1224,20 +1466,17 @@
       display: grid;
       gap: 36px;
       grid-template-columns: 1fr;
-      min-height: 980px;
     }
 
     @media (min-width:768px) {
       .mag-grid-3 {
         grid-template-columns: repeat(2, 1fr);
-        min-height: 1480px;
       }
     }
 
     @media (min-width:1024px) {
       .mag-grid-3 {
         grid-template-columns: repeat(3, 1fr);
-        min-height: 980px;
       }
     }
 
@@ -3355,20 +3594,6 @@
         padding: 0 16px;
       }
 
-      .reading-tools-inner {
-        padding: 12px 16px;
-        align-items: stretch;
-      }
-
-      .reading-tools-group {
-        width: 100%;
-      }
-
-      .search-form-wrap {
-        min-width: 0;
-        max-width: none;
-      }
-
       .hero-inner {
         padding: 72px 16px;
       }
@@ -3453,16 +3678,12 @@
       }
 
       .videos-grid {
-        gap: 24px;
-      }
-
-      .video-text {
-        padding: 0 18px 20px;
+        gap: 28px;
       }
 
       .video-play {
-        width: 52px;
-        height: 52px;
+        width: 50px;
+        height: 50px;
       }
 
       .article-row {
@@ -3547,11 +3768,11 @@
       .archives-folders {
         margin-top: 32px;
         gap: 16px;
-        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
       }
 
       .archive-folder {
-        padding: 20px 12px;
+        padding: 18px 16px;
       }
 
       .video-modal {
@@ -3575,46 +3796,9 @@
      DESIGN « FINESSE » (couche finale, surcharge les styles ci-dessus)
      Simple et délicat : mêmes tailles de texte qu'à l'origine, graisses
      plus légères, cartes sans cadre, filets fins.
-     Supprimer ce bloc rétablit l'ancien rendu.
      ==================================================================== */
-    :root {
-      --radius: 16px;
-    }
-
     :where(h1, h2, h3, h4) {
       text-wrap: balance;
-    }
-
-    /* --- Navigation : pastille discrète sur la page en cours --- */
-    @media (min-width:1024px) {
-      nav.header-nav {
-        gap: 4px;
-      }
-    }
-
-    nav.header-nav a {
-      padding: 7px 12px;
-      border-radius: 999px;
-      transition: color .25s var(--ease), background .25s var(--ease);
-    }
-
-    nav.header-nav a:hover,
-    nav.header-nav a.active {
-      background: var(--secondary);
-    }
-
-    nav.header-nav a.active {
-      font-weight: 500;
-    }
-
-    nav.header-nav a.active::after {
-      display: none;
-    }
-
-    nav.header-nav .nav-newsletter {
-      margin-left: 12px;
-      font-weight: 500;
-      box-shadow: none;
     }
 
     /* --- Grand format : texte posé sur l'image complète (grands écrans) --- */
@@ -3837,9 +4021,82 @@
       font-weight: 400;
     }
 
-    /* --- Vidéos --- */
+    /* --- Vidéos (harmonisées avec Finesse) --- */
     .video-card {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      border-radius: 0;
+      overflow: visible;
+      gap: 16px;
+    }
+
+    .video-card:hover {
+      box-shadow: none;
+      transform: none;
+    }
+
+    .video-thumb {
       border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+      transition: box-shadow .4s var(--ease), transform .4s var(--ease);
+    }
+
+    .video-card:hover .video-thumb {
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-3px);
+    }
+
+    .video-thumb img {
+      opacity: .92;
+      transition: transform .7s var(--ease), opacity .4s var(--ease);
+    }
+
+    .video-card:hover .video-thumb img {
+      opacity: 1;
+      transform: scale(1.03);
+    }
+
+    .video-play {
+      width: 58px;
+      height: 58px;
+      background: rgba(17, 27, 43, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, .28);
+      transition: transform .3s var(--ease), background .3s var(--ease), border-color .3s var(--ease);
+    }
+
+    .video-card:hover .video-play {
+      transform: scale(1.08);
+      background: rgba(17, 27, 43, 0.78);
+      border-color: var(--or-doux);
+    }
+
+    .video-play::after {
+      margin-left: 3px;
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      border-left: 14px solid #FAF8F5;
+      transition: border-left-color .3s var(--ease);
+    }
+
+    .video-card:hover .video-play::after {
+      border-left-color: #E6CBA4;
+    }
+
+    .video-text {
+      padding: 4px 2px 0;
+    }
+
+    .video-text h3 {
+      font-size: 20px;
+      transition: color .25s var(--ease);
+    }
+
+    .video-card:hover .video-text h3 {
+      color: var(--or-doux);
     }
 
     /* --- Épigraphe : plus légère --- */
@@ -3911,14 +4168,6 @@
       font-weight: 500;
     }
     /* --- Doré doux pour les survols --- */
-    :root {
-      --or-doux: #B8895A;
-    }
-
-    html.theme-night {
-      --or-doux: #D4AD82;
-    }
-
     .mag-card:hover .mag-card-title {
       color: var(--or-doux);
       text-decoration: none;
@@ -3933,11 +4182,217 @@
       color: var(--or-doux);
     }
 
+    /* --- Barre d'actions d'article : rayons cohérents --- */
+    .article-toolbar .share-actions-title,
+    .article-toolbar .share-action,
+    .article-toolbar .article-actions .btn-download {
+      border-radius: var(--radius-sm);
+    }
+
+    .article-toolbar .share-action:hover {
+      border-color: var(--or-doux);
+      color: var(--or-doux);
+    }
+
     /* ====================================================================
      ONGLETS : Études, Articles, Livres, Mémoire, À propos, lecture
      ==================================================================== */
 
-    /* Listes (études, livres, articles) */
+    /* Filtres thématiques (Articles & Études) */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 28px;
+    }
+
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--muted-foreground);
+      font: 500 12.5px var(--font-sans);
+      cursor: pointer;
+      transition: all .2s var(--ease);
+    }
+
+    .filter-pill:hover {
+      border-color: var(--or-doux);
+      color: var(--foreground);
+    }
+
+    .filter-pill.is-active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+
+    .filter-pill-count {
+      font-size: 11px;
+      opacity: .68;
+    }
+
+    /* Vitrine des Livres (cartes éditoriales à couverture) */
+    .livres-showcase {
+      margin-top: 48px;
+      display: grid;
+      gap: 40px 32px;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width:640px) {
+      .livres-showcase {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width:1024px) {
+      .livres-showcase {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .livre-card {
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .livre-cover {
+      position: relative;
+      aspect-ratio: 3/4;
+      border-radius: 6px 14px 14px 6px;
+      overflow: hidden;
+      background: var(--secondary);
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-card), -4px 6px 16px rgba(17, 27, 43, 0.08);
+      transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+    }
+
+    .livre-cover::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 12px;
+      background: linear-gradient(90deg, rgba(0, 0, 0, .18), rgba(255, 255, 255, .14) 45%, rgba(0, 0, 0, 0));
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .livre-card:hover .livre-cover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-card-hover), -6px 12px 24px rgba(17, 27, 43, 0.12);
+    }
+
+    .livre-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .7s var(--ease);
+    }
+
+    .livre-card:hover .livre-cover img {
+      transform: scale(1.03);
+    }
+
+    .livre-cover-typo {
+      width: 100%;
+      height: 100%;
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(155deg, #162336 0%, #0D1520 100%);
+      color: #F4EFE6;
+    }
+
+    html.theme-night .livre-cover {
+      border-color: rgba(212, 173, 130, 0.24);
+    }
+
+    .livre-cover-typo .livre-cover-glyph {
+      font-family: var(--font-serif);
+      font-size: 36px;
+      color: #D4AD82;
+      line-height: 1;
+    }
+
+    .livre-cover-typo .livre-cover-title {
+      font-family: var(--font-serif);
+      font-size: 25px;
+      line-height: 1.25;
+      font-weight: 400;
+      border-top: 1px solid rgba(212, 173, 130, 0.32);
+      padding-top: 16px;
+    }
+
+    .livre-cover-typo .livre-cover-ed {
+      font-size: 10px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: rgba(244, 239, 230, 0.65);
+    }
+
+    .livre-body {
+      padding: 20px 2px 0;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .livre-body .kicker-pill {
+      margin-bottom: 10px;
+    }
+
+    .livre-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 22px;
+      line-height: 1.3;
+      transition: color .25s var(--ease);
+    }
+
+    .livre-card:hover .livre-title {
+      color: var(--or-doux);
+    }
+
+    .livre-desc {
+      margin: 10px 0 0;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--muted-foreground);
+      flex: 1;
+    }
+
+    .livre-meta {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .livre-cta {
+      font-weight: 500;
+      color: var(--foreground);
+      transition: color .2s var(--ease);
+    }
+
+    .livre-card:hover .livre-cta {
+      color: var(--or-doux);
+    }
+
+    /* Listes (études, articles) */
     .etude-row .num,
     .article-row .num {
       font-family: var(--font-serif);
@@ -3986,36 +4441,111 @@
       font-weight: 500;
     }
 
-    /* Mémoire : dossiers plus légers */
+    /* Mémoire : fiches chronologiques éditoriales */
     .archive-folder {
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 24px;
       border-radius: var(--radius);
       box-shadow: none;
-      transition: border-color .3s var(--ease), transform .3s var(--ease);
+      text-align: left;
+      gap: 14px;
+      transition: border-color .3s var(--ease), transform .3s var(--ease), box-shadow .3s var(--ease);
     }
 
     .archive-folder:hover {
-      box-shadow: none;
+      box-shadow: var(--shadow-card);
       border-color: var(--or-doux);
       transform: translateY(-2px);
     }
 
-    .archive-folder .folder-icon {
-      color: var(--muted-foreground);
+    .archive-folder-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--accent-kicker);
+    }
+
+    .archive-folder-glyph {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      color: var(--or-doux);
+      opacity: .85;
+    }
+
+    .archive-folder .folder-name {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1.2;
+      margin: 0;
       transition: color .3s var(--ease);
     }
 
-    .archive-folder .folder-icon svg path:first-child {
-      fill: var(--secondary);
-    }
-
-    .archive-folder:hover .folder-icon,
     .archive-folder:hover .folder-name {
       color: var(--or-doux);
     }
 
-    .archive-folder .folder-name {
+    .archive-folder .folder-count {
+      width: 100%;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      font-size: 12px;
+      color: var(--muted-foreground);
+      letter-spacing: .04em;
+    }
+
+    .etude-archives-group {
+      margin-top: 48px;
+      padding-top: 28px;
+      border-top: 1px solid var(--hairline-strong);
+    }
+
+    .etude-archives-group h3 {
+      font-family: var(--font-serif);
       font-weight: 400;
-      transition: color .3s var(--ease);
+      font-size: 26px;
+      margin: 0 0 18px;
+    }
+
+    .etude-archives-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .etude-archives-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 14px 0;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .etude-archives-item a {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      text-decoration: none;
+      color: var(--foreground);
+      transition: color .2s var(--ease);
+    }
+
+    .etude-archives-item a:hover {
+      color: var(--or-doux);
+    }
+
+    .etude-archives-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted-foreground);
     }
 
     /* À propos */
@@ -4036,6 +4566,32 @@
     }
 
     /* Pages de lecture */
+    .reading-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      margin-bottom: 32px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .reading-bar .etude-retour {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 0;
+    }
+
+    .reading-bar-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
     .article-section {
       color: var(--accent-kicker);
     }
@@ -4051,6 +4607,23 @@
       border-left-width: 1px;
     }
 
+    .etude-toc-col,
+    .etude-notes-col {
+      scrollbar-width: thin;
+      scrollbar-color: var(--hairline-strong) transparent;
+    }
+
+    .etude-toc-col::-webkit-scrollbar,
+    .etude-notes-col::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .etude-toc-col::-webkit-scrollbar-thumb,
+    .etude-notes-col::-webkit-scrollbar-thumb {
+      background: var(--hairline-strong);
+      border-radius: 999px;
+    }
+
     .etude-toc-col a:hover {
       color: var(--or-doux);
       border-color: transparent;
@@ -4061,13 +4634,97 @@
       font-weight: 500;
     }
 
+    /* Popover instantané pour les notes de bas de page */
+    .etude-article-corps sup.note-marque a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent-kicker-bg);
+      color: var(--accent-kicker);
+      text-decoration: none;
+      font-weight: 600;
+      transition: background .2s var(--ease), color .2s var(--ease);
+    }
+
+    .etude-article-corps sup.note-marque a:hover,
+    .etude-article-corps sup.note-marque a:focus-visible {
+      background: var(--or-doux);
+      color: #FFFFFF;
+    }
+
+    .note-popover {
+      position: fixed;
+      z-index: 900;
+      max-width: min(360px, calc(100vw - 32px));
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-card-hover);
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--foreground);
+      display: none;
+    }
+
+    .note-popover.is-open {
+      display: block;
+    }
+
+    .note-popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--accent-kicker);
+    }
+
+    .note-popover-close {
+      border: none;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .note-popover-body {
+      margin: 0;
+      color: var(--muted-foreground);
+    }
+
+    .note-popover-body a {
+      color: var(--accent-kicker);
+      word-break: break-all;
+    }
+
+    .note-popover-jump {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--foreground);
+      text-decoration: none;
+      border-bottom: 1px solid var(--hairline-strong);
+    }
+
     /* ====================================================================
      DÉTAILS DE LECTURE : lettrine, ornement, fil de lecture,
      apparition douce, bouton « retour en haut »
      ==================================================================== */
 
-    /* Lettrine dorée au début de chaque étude, article ou livre */
-    .etude-article-corps > p:first-of-type::first-letter {
+    /* Lettrine dorée au début du premier paragraphe substantiel */
+    .etude-article-corps p.corps-lettrine::first-letter {
       float: left;
       font-family: var(--font-serif);
       font-weight: 400;
@@ -4093,35 +4750,108 @@
       opacity: .8;
     }
 
-    /* Fil de lecture doré en haut de l'écran (pages de lecture) */
-    @keyframes lamed-progression {
-      from {
-        transform: scaleX(0);
-      }
-
-      to {
-        transform: scaleX(1);
-      }
+    /* Fil de lecture doré universel (tous navigateurs) */
+    .reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 95;
+      height: 2.5px;
+      background: var(--or-doux);
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .2s var(--ease);
     }
 
-    @supports (animation-timeline: scroll()) {
+    .reading-progress.is-active {
+      opacity: 1;
+    }
 
-      #lire-etude::before,
-      #lire-article::before,
-      #lire-livre::before {
-        content: '';
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        z-index: 70;
-        height: 2px;
-        background: var(--or-doux);
-        transform-origin: 0 50%;
-        pointer-events: none;
-        animation: lamed-progression linear both;
-        animation-timeline: scroll(root);
-      }
+    /* Liens pied de page & modale légale */
+    .footer-bottom-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-bottom-links button,
+    .footer-bottom-links a {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      color: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      transition: color .2s var(--ease);
+    }
+
+    .footer-bottom-links button:hover,
+    .footer-bottom-links a:hover {
+      color: var(--foreground);
+    }
+
+    .legal-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1150;
+      display: none;
+      place-items: center;
+      padding: 24px;
+      background: rgba(10, 17, 28, 0.54);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .legal-modal.is-open {
+      display: grid;
+    }
+
+    .legal-modal-dialog {
+      position: relative;
+      width: min(560px, 100%);
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, .28);
+    }
+
+    .legal-modal-dialog h3 {
+      margin: 8px 0 16px;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 28px;
+    }
+
+    .legal-modal-dialog p {
+      margin: 0 0 14px;
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--muted-foreground);
+    }
+
+    .legal-modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--hairline);
+      background: var(--secondary);
+      color: var(--foreground);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
     }
 
     /* Apparition douce au défilement */
@@ -4205,93 +4935,6 @@
       }
     }
 
-    /* ---------- Ajustements responsive (téléphones & tablettes) ---------- */
-
-    /* Lecture d'une étude : une seule colonne qui ne dépasse jamais l'écran.
-       Sans minmax(0, 1fr), une note ou un titre de sommaire trop long élargissait
-       la grille à plus de 1000px et le texte était coupé sur téléphone. */
-    @media (max-width:1023px) {
-
-      .etude-layout,
-      .etude-layout.sans-sommaire {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    .etude-toc-col,
-    .etude-notes-col {
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-
-    /* Carnet d'études (accueil) : la carte reste dans l'écran même à 320px. */
-    @media (max-width:767px) {
-      .mag-etudes-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      .mag-etude-item {
-        min-width: 0;
-      }
-
-      .mag-etude-meta {
-        flex-wrap: wrap;
-        row-gap: 2px;
-      }
-    }
-
-    @media (max-width:360px) {
-      .mag-etude-item {
-        gap: 14px;
-      }
-
-      .mag-etude-thumb {
-        width: 96px;
-        height: 96px;
-      }
-    }
-
-    /* Menu principal défilant : léger fondu à droite pour signaler la suite. */
-    @media (max-width:1023px) {
-      nav.header-nav {
-        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-        mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-        scroll-padding-inline: 16px;
-      }
-
-      nav.header-nav::after {
-        content: '';
-        flex: 0 0 12px;
-      }
-    }
-
-    /* Barre d'outils : recherche sur une ligne, police et ambiance côte à côte. */
-    @media (max-width:767px) {
-      .reading-tools-inner {
-        padding: 10px 16px;
-        gap: 10px 16px;
-      }
-
-      .reading-tools-group {
-        width: auto;
-      }
-
-      .reading-tools-group:first-child {
-        width: 100%;
-      }
-    }
-
-    /* Pied de page : les mentions passent à la ligne et ne glissent pas sous le bouton « retour en haut ». */
-    @media (max-width:640px) {
-      .footer-bottom span {
-        overflow-wrap: anywhere;
-      }
-
-      footer {
-        padding-bottom: 56px;
-      }
-    }
-
   </style>
   <!-- Meta Pixel Code -->
   <script>
@@ -4315,6 +4958,8 @@
 </head>
 
 <body>
+
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
 
   <!-- Bandeau Éditorial Supérieur -->
   <div class="mag-topbar">
@@ -4342,59 +4987,64 @@
           <span class="eyebrow">Études bibliques &amp; publications</span>
         </span>
       </a>
-      <nav class="header-nav">
+      <nav class="header-nav" aria-label="Navigation principale">
         <a href="#accueil">Accueil</a>
         <a href="#etudes">Études bibliques</a>
         <a href="#articles">Articles</a>
         <a href="#livres">Livres</a>
         <a href="#apropos">À propos</a>
         <a href="#archives">Mémoire</a>
-        <button type="button" class="nav-newsletter" data-newsletter-open>Newsletter</button>
       </nav>
-    </div>
-  </header>
+      <div class="header-actions">
+        <button type="button" id="search-open-btn" class="icon-pill-btn" aria-label="Rechercher dans le site"
+          aria-haspopup="dialog" aria-controls="search-modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <span class="search-btn-label">Rechercher</span>
+          <kbd class="search-kbd">Ctrl K</kbd>
+        </button>
 
-  <!-- Barre d'outils : recherche + taille de police -->
-  <div class="reading-tools">
-    <div class="reading-tools-inner">
-      <div class="reading-tools-group">
-        <span class="reading-tools-label">Recherche</span>
-        <div class="search-form-wrap">
-          <form class="search-form" id="site-search-form" role="search" autocomplete="off">
-            <input type="search" id="site-search-input" placeholder="Rechercher…" role="combobox"
-              aria-label="Rechercher dans les études et articles" aria-describedby="site-search-hint"
-              aria-autocomplete="list" aria-expanded="false" aria-controls="site-search-results">
-            <button type="submit" aria-label="Lancer la recherche">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="7" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
+        <button type="button" id="prefs-toggle-btn" class="icon-pill-btn" aria-expanded="false"
+          aria-controls="prefs-popover" aria-label="Préférences de lecture (taille de police et mode nuit)">
+          <span style="font-family:var(--font-serif); font-size:14px; font-weight:500;" aria-hidden="true">Aa</span>
+        </button>
+
+        <div id="prefs-popover" class="prefs-popover" role="region" aria-label="Préférences de lecture">
+          <div class="prefs-row">
+            <span class="prefs-label">Texte</span>
+            <div class="font-size-tools" role="group" aria-label="Ajustement de la taille de police">
+              <button type="button" id="font-size-down" aria-label="Diminuer la taille">−</button>
+              <span class="font-current" id="font-size-current" aria-live="polite">Aa</span>
+              <button type="button" id="font-size-up" aria-label="Augmenter la taille">+</button>
+            </div>
+          </div>
+          <div class="prefs-row">
+            <span class="prefs-label">Ambiance</span>
+            <button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false"
+              aria-label="Activer le mode nuit">
+              <span class="theme-icon" aria-hidden="true">&#9790;</span>
+              <span id="theme-toggle-label">Nuit</span>
             </button>
-          </form>
-          <span id="site-search-hint" class="sr-only">Tapez au moins deux caractères pour lancer la recherche dans
-            les études bibliques et les articles.</span>
-          <div class="search-results" id="site-search-results" role="listbox" aria-label="Résultats de recherche"></div>
+          </div>
         </div>
-      </div>
-      <div class="reading-tools-group">
-        <span class="reading-tools-label">Police</span>
-        <div class="font-size-tools" role="group" aria-label="Ajustement de la taille de police">
-          <button type="button" id="font-size-down" aria-label="Diminuer la taille">−</button>
-          <span class="font-current" id="font-size-current" aria-live="polite">Aa</span>
-          <button type="button" id="font-size-up" aria-label="Augmenter la taille">+</button>
-        </div>
-      </div>
-      <div class="reading-tools-group">
-        <span class="reading-tools-label">Ambiance</span>
-        <button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false"
-          aria-label="Activer le mode nuit">
-          <span class="theme-icon" aria-hidden="true">&#9790;</span>
-          <span id="theme-toggle-label">Nuit</span>
+
+        <button type="button" class="nav-newsletter" data-newsletter-open>Newsletter</button>
+
+        <button type="button" id="mobile-menu-open" class="mobile-menu-btn" aria-label="Ouvrir le menu"
+          aria-expanded="false" aria-controls="mobile-drawer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
         </button>
       </div>
     </div>
-  </div>
+  </header>
 
   <main>
 
@@ -4418,7 +5068,7 @@
                 </div>
                 <div class="mag-lead-body">
                   <span class="kicker-pill">Étude biblique · Grand Format</span>
-                  <h2 class="mag-lead-title">D’Èlohiym à Dieu</h2>
+                  <h1 class="mag-lead-title">D’Èlohiym à Dieu</h1>
                   <p class="mag-lead-excerpt">Dans l’histoire des peuples, la religion a occupé une place prépondérante
                     aux côtés du pouvoir politique. Tandis que ce dernier organisait la vie des hommes en…</p>
                   <div class="mag-lead-meta">
@@ -4592,7 +5242,7 @@
             </a>
             <a href="#livre=Muse-ique%20ou%20Culte%20%C3%A0%20YHWH" class="mag-card">
               <div class="mag-card-thumb">
-                <img src="images/pub-1.jpg" alt="Muse-ique ou Culte à YHWH" width="480" height="300" loading="lazy">
+                <img src="images/muse-ique.jpg" alt="Muse-ique ou Culte à YHWH" width="480" height="300" loading="lazy">
               </div>
               <div class="mag-card-body">
                 <span class="kicker-pill">Les Livres</span>
@@ -4696,11 +5346,12 @@
       <div class="section-inner">
         <div class="split-grid">
           <div class="col-intro">
-            <p class="eyebrow">02 — Parcours</p>
+            <p class="eyebrow">Parcours · Exégèse</p>
             <h2 style="margin:12px 0 0; font-family:var(--font-serif); font-weight:400; font-size:36px;">Études
               bibliques</h2>
             <p class="desc">Des parcours suivis, construits livre par livre, pensés pour l'étude personnelle comme pour
               le travail en groupe.</p>
+            <div id="etudes-filters" class="filter-bar" aria-label="Filtrer les études"></div>
           </div>
           <div>
             <ul id="etudes-list"></ul>
@@ -4712,7 +5363,10 @@
     <!-- Lecture d'une étude biblique -->
     <section id="lire-etude" class="onglet">
       <div class="section-inner etude-article-wrap">
-        <a href="#etudes" class="archive-link etude-retour">← Retour aux études</a>
+        <div class="reading-bar">
+          <a href="#etudes" class="archive-link etude-retour">← Retour aux études</a>
+          <span class="reading-bar-meta" id="reading-meta-etude"></span>
+        </div>
         <div id="etude-article"></div>
       </div>
     </section>
@@ -4720,7 +5374,10 @@
     <!-- Lecture d'un article ou d'un livre -->
     <section id="lire-article" class="onglet">
       <div class="section-inner article-article-wrap">
-        <a href="#articles" class="archive-link etude-retour">← Retour aux articles</a>
+        <div class="reading-bar">
+          <a href="#articles" class="archive-link etude-retour">← Retour aux articles</a>
+          <span class="reading-bar-meta" id="reading-meta-article"></span>
+        </div>
         <div id="article-article"></div>
       </div>
     </section>
@@ -4728,7 +5385,10 @@
     <!-- Lecture d'un livre -->
     <section id="lire-livre" class="onglet">
       <div class="section-inner article-article-wrap">
-        <a href="#livres" class="archive-link etude-retour">← Retour aux livres</a>
+        <div class="reading-bar">
+          <a href="#livres" class="archive-link etude-retour">← Retour aux livres</a>
+          <span class="reading-bar-meta" id="reading-meta-livre"></span>
+        </div>
         <div id="livre-article"></div>
       </div>
     </section>
@@ -4738,7 +5398,7 @@
       <div class="section-inner">
         <div class="section-head-row">
           <div>
-            <p class="eyebrow">05 — Mémoire</p>
+            <p class="eyebrow">Mémoire · Archives</p>
             <h2>Archives des études et des livres</h2>
           </div>
           <a href="#etudes" class="archive-link">← Retour aux parcours</a>
@@ -4751,10 +5411,11 @@
     <section id="articles" class="onglet">
       <div class="section-inner">
         <div class="articles-head">
-          <p class="eyebrow">03 — Réflexions</p>
+          <p class="eyebrow">Réflexions · Articles</p>
           <h2>Articles</h2>
           <p class="section-subtitle">Des réflexions bibliques pour éclairer les questions de foi et de vie chrétienne à
             la lumière des Écritures.</p>
+          <div id="articles-filters" class="filter-bar" aria-label="Filtrer par thématique"></div>
         </div>
         <div id="articles-grid" class="articles-grid"></div>
       </div>
@@ -4764,12 +5425,12 @@
     <section id="livres" class="onglet">
       <div class="section-inner">
         <div class="articles-head">
-          <p class="eyebrow">04 — Ouvrages</p>
+          <p class="eyebrow">Ouvrages · Bibliothèque</p>
           <h2>Livres</h2>
           <p class="section-subtitle">Des ouvrages pour approfondir les Écritures et nourrir la foi, à lire à son rythme
             et à garder comme ressources.</p>
         </div>
-        <div id="livres-grid" class="articles-grid"></div>
+        <div id="livres-grid" class="livres-showcase"></div>
       </div>
     </section>
 
@@ -4778,7 +5439,7 @@
       <div class="section-inner">
         <div class="apropos-grid">
           <div>
-            <p class="eyebrow">04 — La Vision</p>
+            <p class="eyebrow">La Vision · Laméd</p>
             <h2>À propos de Laméd</h2>
             <div class="copy">
               <p><strong>Laméd</strong> n’est ni une dénomination ni un ministère, mais un média consacré à la diffusion
@@ -4806,6 +5467,98 @@
     </section>
 
   </main>
+
+  <!-- Modale de recherche éditoriale -->
+  <div id="search-modal" class="search-modal" role="dialog" aria-modal="true" aria-label="Rechercher dans Laméd" hidden>
+    <div class="search-modal-dialog">
+      <div class="search-form-wrap">
+        <form class="search-form" id="site-search-form" role="search" autocomplete="off">
+          <span class="search-form-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </span>
+          <input type="search" id="site-search-input" placeholder="Rechercher une étude, un article, un livre…" role="combobox"
+            aria-label="Rechercher dans les études et articles" aria-describedby="site-search-hint"
+            aria-autocomplete="list" aria-expanded="false" aria-controls="site-search-results">
+          <button type="submit" aria-label="Lancer la recherche">Rechercher</button>
+          <button type="button" class="search-modal-close" id="search-modal-close" data-fermer-modale
+            aria-label="Fermer la recherche">Échap</button>
+        </form>
+        <span id="site-search-hint" class="sr-only">Tapez au moins deux caractères pour lancer la recherche dans
+          les études bibliques, articles et livres.</span>
+        <div class="search-results" id="site-search-results" role="listbox" aria-label="Résultats de recherche"></div>
+        <div class="search-hints" id="search-hints">
+          <span>Saisissez un mot-clé, un thème ou une référence biblique.</span>
+          <span>↑ ↓ naviguer · ↵ ouvrir</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tiroir de navigation mobile -->
+  <div id="mobile-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Menu de navigation" hidden>
+    <div class="mobile-drawer-panel">
+      <div class="mobile-drawer-head">
+        <div class="mobile-drawer-brand">
+          <span style="color:var(--or-doux);">ל</span>
+          <span>Laméd</span>
+        </div>
+        <button type="button" class="mobile-drawer-close" id="mobile-menu-close" data-fermer-modale
+          aria-label="Fermer le menu">×</button>
+      </div>
+      <nav class="mobile-drawer-nav" aria-label="Navigation mobile">
+        <a href="#accueil">Accueil</a>
+        <a href="#etudes">Études bibliques</a>
+        <a href="#articles">Articles</a>
+        <a href="#livres">Livres</a>
+        <a href="#apropos">À propos</a>
+        <a href="#archives">Mémoire</a>
+      </nav>
+      <div class="mobile-drawer-footer">
+        <div class="prefs-row">
+          <span class="prefs-label">Texte</span>
+          <div class="font-size-tools" role="group" aria-label="Taille de police mobile">
+            <button type="button" data-font-action="down" aria-label="Diminuer la taille">−</button>
+            <span class="font-current" data-font-display>Aa</span>
+            <button type="button" data-font-action="up" aria-label="Augmenter la taille">+</button>
+          </div>
+        </div>
+        <div class="prefs-row">
+          <span class="prefs-label">Ambiance</span>
+          <button type="button" class="theme-toggle" data-theme-sync aria-pressed="false">
+            <span class="theme-icon" aria-hidden="true">&#9790;</span>
+            <span data-theme-label>Nuit</span>
+          </button>
+        </div>
+        <button type="button" class="btn btn-primary" style="width:100%;" data-newsletter-open>S'inscrire à la
+          newsletter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popover instantané de note -->
+  <div id="note-popover" class="note-popover" role="dialog" aria-label="Note de bas de page" hidden>
+    <div class="note-popover-head">
+      <span id="note-popover-title">Note</span>
+      <button type="button" class="note-popover-close" id="note-popover-close" aria-label="Fermer la note">×</button>
+    </div>
+    <p class="note-popover-body" id="note-popover-body"></p>
+    <a href="#" class="note-popover-jump" id="note-popover-jump">Voir dans la colonne des notes →</a>
+  </div>
+
+  <!-- Modale Mentions légales & Confidentialité -->
+  <div id="legal-modal" class="legal-modal" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title" hidden>
+    <div class="legal-modal-dialog">
+      <button type="button" class="legal-modal-close" id="legal-modal-close" data-fermer-modale
+        aria-label="Fermer">×</button>
+      <span class="eyebrow">Laméd</span>
+      <h3 id="legal-modal-title">Mentions légales</h3>
+      <div id="legal-modal-body"></div>
+    </div>
+  </div>
 
   <div id="newsletter-popup" class="newsletter-popup" role="dialog" aria-modal="true"
     aria-label="Inscription à la newsletter" hidden>
@@ -4898,15 +5651,21 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Laméd</span>
-        <span>Mentions légales · Confidentialité · Contact</span>
+        <span>© 2026 Laméd — Accès libre &amp; gratuit</span>
+        <div class="footer-bottom-links">
+          <button type="button" data-legal-open="mentions">Mentions légales</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" data-legal-open="confidentialite">Confidentialité</button>
+          <span aria-hidden="true">·</span>
+          <a href="mailto:contact@lecentre-lamed.org">Contact</a>
+        </div>
       </div>
     </div>
   </footer>
 
   <script src="articles-contenu.js"></script>
   <script src="livres-contenu.js"></script>
-  <script src="app.js?v=2026-12-06"></script>
+  <script src="app.js"></script>
 
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js'

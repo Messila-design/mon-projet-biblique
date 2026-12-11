@@ -1,4 +1,4 @@
-﻿
+
 /* ====================================================================
    ZONE DE CONFIGURATION — modifiez ici pour ajouter votre contenu
    ==================================================================== */
@@ -1196,7 +1196,7 @@ const ARTICLES_A_VENIR = [
 ];
 
 const LIVRES = [
-  { title: "Muse-ique ou Culte à YHWH", category: "Les Livres", description: "Un discernement biblique entre l'inspiration musicale profane (la « muse ») et le véritable culte rendu à YHWH dans l'adoration.", date: "04/07/2026", image: "images/Gemini_Generated_Image_4ec85d4ec85d4ec8.jpeg", source: "3 - Livres/muse-ique.txt", fichier: "3 - Livres/MUSE-ique.docx" },
+  { id: "muse-ique-ou-culte-a-yhwh", title: "Muse-ique ou Culte à YHWH", category: "Les Livres", description: "Un discernement biblique entre l'inspiration musicale profane (la « muse ») et le véritable culte rendu à YHWH dans l'adoration.", date: "04/07/2026", image: "images/Gemini_Generated_Image_4ec85d4ec85d4ec8.jpeg", source: "3 - Livres/muse-ique.txt", fichier: "3 - Livres/MUSE-ique.docx" },
   { title: "La puissance par la prière", category: "Les Livres", description: "Un ouvrage d’Edward McKendree Bounds consacré à la prière et à sa place dans la vie chrétienne.", date: "28/10/2026", image: "images/aaron-burden-lPCu8HnGU2E-unsplash.jpg", source: "Textes/puissance-par-la-priere.txt", lien: "https://drive.google.com/file/d/1XuOzc3qczBGICQOHMh_wj0fKgcAYhHcE/view?usp=drive_link" },
   { id: "de-l-islam-a-jesus", title: "De l'islam à JESUS- Mon œuvre est pour le Roi!", category: "Les Livres", description: "Un témoignage de l’islam à Jésus-Christ et de l’engagement de l’auteur au service du Roi.", date: "10/11/2026", image: "images/kelly-sikkema-NXv3XcMyDy0-unsplash.jpg", source: "3 - Livres/de-l-islam-a-jesus.txt", notes: { 1: "Bus dont l’accès a été rendu gratuit durant la période du Covid-19.", 2: "Romains 1:17.", 3: "Lycée et collège pour Yehoshoua." }, fichier: "3 - Livres/De l'islam à JESUS- Mon œuvre est pour le Roi!.pdf" },
 ];
@@ -1388,7 +1388,7 @@ function rendreAccueil(){
         </div>
         <div class="mag-lead-body">
           <span class="kicker-pill">${echapperTexteHtml(lead.category)} · Grand Format</span>
-          <h2 class="mag-lead-title">${echapperTexteHtml(lead.title)}</h2>
+          <h1 class="mag-lead-title">${echapperTexteHtml(lead.title)}</h1>
           <p class="mag-lead-excerpt">${echapperTexteHtml(lead.excerpt)}</p>
           <div class="mag-lead-meta">
             <span>Publié le ${echapperTexteHtml(lead.date)}</span>
@@ -1514,23 +1514,79 @@ function extraireExtrait(html, longueur){
   return texte.length > longueur ? texte.slice(0, longueur).trim() + '…' : texte;
 }
 
+let filtreEtudesActif = 'toutes';
+
 function rendreEtudes(){
   const list = document.getElementById('etudes-list');
+  const filters = document.getElementById('etudes-filters');
   if(!list) return;
-  const etudesTriees = [...ETUDES_BIBLIQUES].sort((a, b) => parseDateFr(b.date) - parseDateFr(a.date));
-  list.innerHTML = etudesTriees.map((e, i) => `
-    <li>
-      <a href="${echapperTexteHtml(ancreDePublication(e))}" class="etude-row">
-        <span class="eyebrow num">${String(i + 1).padStart(2, '0')}</span>
-        <span class="body">
-          <span class="title">${echapperTexteHtml(e.titre)}</span>
-          <span class="desc">${echapperTexteHtml(extraireExtrait(e.contenu, 140))}</span>
-        </span>
-        <span class="meta">${echapperTexteHtml(e.date)}</span>
-        <span class="arrow" aria-hidden="true">→</span>
-      </a>
-    </li>
-  `).join('');
+
+  const toutes = [...ETUDES_BIBLIQUES].sort((a, b) => parseDateFr(b.date) - parseDateFr(a.date));
+  const avecPdf = toutes.filter(e => Boolean(e.telechargement));
+
+  if(filters){
+    const options = [
+      { id: 'toutes', label: 'Toutes', count: toutes.length },
+      { id: 'pdf', label: 'Avec PDF', count: avecPdf.length }
+    ].filter(opt => opt.id === 'toutes' || opt.count > 0);
+
+    filters.innerHTML = options.map(opt => `
+      <button type="button" class="filter-pill${filtreEtudesActif === opt.id ? ' is-active' : ''}" data-etude-filter="${opt.id}" aria-pressed="${filtreEtudesActif === opt.id}">
+        <span>${echapperTexteHtml(opt.label)}</span>
+        <span class="filter-pill-count">${opt.count}</span>
+      </button>
+    `).join('');
+
+    filters.querySelectorAll('[data-etude-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        filtreEtudesActif = btn.getAttribute('data-etude-filter') || 'toutes';
+        rendreEtudes();
+      });
+    });
+  }
+
+  const etudesTriees = filtreEtudesActif === 'pdf' ? avecPdf : toutes;
+  list.innerHTML = etudesTriees.map((e, i) => {
+    const temps = estimerTempsLecture(e.contenu, '20 min');
+    return `
+      <li>
+        <a href="${echapperTexteHtml(ancreDePublication(e))}" class="etude-row">
+          <span class="eyebrow num">${String(i + 1).padStart(2, '0')}</span>
+          <span class="body">
+            <span class="title">${echapperTexteHtml(e.titre)}</span>
+            <span class="desc">${echapperTexteHtml(extraireExtrait(e.contenu, 140))}</span>
+          </span>
+          <span class="meta">${echapperTexteHtml(e.date)} · ${echapperTexteHtml(temps)}</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </li>
+    `;
+  }).join('');
+}
+
+function marquerLettrine(conteneur){
+  const corps = conteneur ? conteneur.querySelector('.etude-article-corps') : null;
+  if(!corps) return;
+  const paragraphes = Array.from(corps.querySelectorAll(':scope > p'));
+  if(!paragraphes.length) return;
+  const salutation = /^(?:bonjour|bonsoir|shal[oô]m|bien-aim[eé]s|chers?\s+lecteurs)/i;
+  const cible = paragraphes.find(p => {
+    if(p.classList.contains('article-intro') || p.classList.contains('article-meta')) return false;
+    const texte = (p.textContent || '').trim();
+    if(texte.length < 45) return false;
+    if(salutation.test(texte) && texte.length < 120) return false;
+    return /^[A-Za-zÀ-ÖØ-öø-ÿ«"‘(]/.test(texte);
+  }) || paragraphes.find(p => (p.textContent || '').trim().length > 0);
+  if(cible) cible.classList.add('corps-lettrine');
+}
+
+function mettreAJourMetaLecture(elementId, texteOuHtml, nombreTitres){
+  const el = document.getElementById(elementId);
+  if(!el) return;
+  const temps = estimerTempsLecture(texteOuHtml || '', '15 min');
+  const parties = [`${temps} de lecture`];
+  if(nombreTitres > 0) parties.push(`${nombreTitres} section${nombreTitres > 1 ? 's' : ''}`);
+  el.textContent = parties.join(' · ');
 }
 
 function afficherEtude(id){
@@ -1602,6 +1658,8 @@ function afficherEtude(id){
   activerNotesBasDePage(container, etude.id);
   activerSurbrillanceToc(container);
   activerActionsPartage(container);
+  marquerLettrine(container);
+  mettreAJourMetaLecture('reading-meta-etude', etude.contenu || '', titres.length);
   definirMetaPartage({
     titre: 'Laméd — ' + etude.titre + ' · Études bibliques',
     description: extraireExtrait(etude.contenu || '', 160),
@@ -2044,14 +2102,9 @@ function rendreArchives(){
   const dossiers = grouperPublicationsArchives();
   const MOIS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
   const cles = Object.keys(dossiers).sort((a, b) => b.localeCompare(a));
-  const folderSvg = `
-    <svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-      <path d="M3 10 C3 8 5 6 7 6 H24 L30 12 H57 C59 12 61 14 61 16 V40 C61 42 59 44 57 44 H7 C5 44 3 42 3 40 Z" fill="#F5F7F9"/>
-      <path d="M3 14 H61" stroke="rgba(16,30,60,0.15)"/>
-    </svg>`;
   grid.innerHTML = cles.map(cle => {
     const d = dossiers[cle];
-    const nom = MOIS[d.mois] + ' ' + d.annee;
+    const moisNom = MOIS[d.mois];
     const htmlId = 'archives-' + cle;
     const nombreEtudes = d.items.filter(item => item.type === 'Étude biblique').length;
     const nombreArticles = d.items.filter(item => item.type === 'Article').length;
@@ -2062,31 +2115,73 @@ function rendreArchives(){
     if(nombreLivres) compteurs.push(nombreLivres + ' livre' + (nombreLivres > 1 ? 's' : ''));
     return `
       <a href="#${htmlId}" class="archive-folder" data-folder="${cle}">
-        <div class="folder-icon">${folderSvg}</div>
-        <div class="folder-name">${nom}</div>
-        <div class="folder-count">${compteurs.join(' · ')}</div>
+        <div class="archive-folder-top">
+          <span>${echapperTexteHtml(d.annee)}</span>
+          <span class="archive-folder-glyph" aria-hidden="true">ל</span>
+        </div>
+        <div class="folder-name">${echapperTexteHtml(moisNom)}</div>
+        <div class="folder-count">${echapperTexteHtml(compteurs.join(' · '))}</div>
       </a>
     `;
   }).join('');
 }
 
+let categorieArticleActive = 'Toutes';
+
 function rendreArticles(){
   const grid = document.getElementById('articles-grid');
+  const filters = document.getElementById('articles-filters');
   if(!grid) return;
+
   const articlesTries = [...ARTICLES].sort((a, b) => parseDateFr(b.date) - parseDateFr(a.date));
-  const annonces = ARTICLES_A_VENIR.filter(annonce => !articleEstPublie(annonce)).map(annonce => `
-    <article class="article-row article-annonce" aria-label="Article à paraître : ${echapperTexteHtml(annonce.title)}">
-      <span class="eyebrow">À paraître</span>
-      <span class="title">${echapperTexteHtml(annonce.title)}</span>
-      ${annonce.image ? `
-        <button type="button" class="image-zoom-trigger article-annonce-affiche" data-image-zoom aria-label="Agrandir l’affiche de l’article : ${echapperTexteHtml(annonce.title)}">
-          <img src="${echapperTexteHtml(imageSure(annonce.image))}" alt="Affiche de l’article à paraître : ${echapperTexteHtml(annonce.title)}" loading="lazy" decoding="async">
-        </button>` : ''}
-      <span class="desc">${echapperTexteHtml(annonce.description || '')}</span>
-      <span class="meta">${annonce.image ? 'Cliquer sur l’affiche pour l’agrandir · ' : ''}Prochainement</span>
-    </article>
-  `).join('');
-  grid.innerHTML = annonces + articlesTries.map((a, i) => `
+  const comptes = new Map();
+  articlesTries.forEach(a => {
+    const cat = a.category || 'Doctrines';
+    comptes.set(cat, (comptes.get(cat) || 0) + 1);
+  });
+
+  if(filters){
+    const options = [
+      { label: 'Toutes', count: articlesTries.length },
+      ...Array.from(comptes.entries()).map(([label, count]) => ({ label, count }))
+    ];
+    filters.innerHTML = options.map(opt => {
+      const actif = categorieArticleActive === opt.label;
+      return `
+        <button type="button" class="filter-pill${actif ? ' is-active' : ''}" data-article-cat="${echapperTexteHtml(opt.label)}" aria-pressed="${actif}">
+          <span>${echapperTexteHtml(opt.label)}</span>
+          <span class="filter-pill-count">${opt.count}</span>
+        </button>
+      `;
+    }).join('');
+    filters.querySelectorAll('[data-article-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        categorieArticleActive = btn.getAttribute('data-article-cat') || 'Toutes';
+        rendreArticles();
+      });
+    });
+  }
+
+  const annonces = categorieArticleActive === 'Toutes'
+    ? ARTICLES_A_VENIR.filter(annonce => !articleEstPublie(annonce)).map(annonce => `
+      <article class="article-row article-annonce" aria-label="Article à paraître : ${echapperTexteHtml(annonce.title)}">
+        <span class="eyebrow">À paraître</span>
+        <span class="title">${echapperTexteHtml(annonce.title)}</span>
+        ${annonce.image ? `
+          <button type="button" class="image-zoom-trigger article-annonce-affiche" data-image-zoom aria-label="Agrandir l’affiche de l’article : ${echapperTexteHtml(annonce.title)}">
+            <img src="${echapperTexteHtml(imageSure(annonce.image))}" alt="Affiche de l’article à paraître : ${echapperTexteHtml(annonce.title)}" loading="lazy" decoding="async">
+          </button>` : ''}
+        <span class="desc">${echapperTexteHtml(annonce.description || '')}</span>
+        <span class="meta">${annonce.image ? 'Cliquer sur l’affiche pour l’agrandir · ' : ''}Prochainement</span>
+      </article>
+    `).join('')
+    : '';
+
+  const filtres = categorieArticleActive === 'Toutes'
+    ? articlesTries
+    : articlesTries.filter(a => (a.category || 'Doctrines') === categorieArticleActive);
+
+  grid.innerHTML = annonces + filtres.map((a, i) => `
     <a href="${echapperTexteHtml(ancreDePublication(a))}" class="article-row article-row-published">
       <span class="eyebrow num">${String(i + 1).padStart(2, '0')}</span>
       <span class="article-row-content">
@@ -2103,17 +2198,31 @@ function rendreLivres(){
   const grid = document.getElementById('livres-grid');
   if(!grid) return;
   const livres = [...LIVRES].sort((a, b) => parseDateFr(b.date) - parseDateFr(a.date));
-  grid.innerHTML = livres.map((a, i) => `
-    <a href="${echapperTexteHtml(ancreLivre(a.title))}" class="etude-row">
-      <span class="eyebrow num">${String(i + 1).padStart(2, '0')}</span>
-      <span class="body">
-        <span class="title">${echapperTexteHtml(a.title)}</span>
-        <span class="desc">${echapperTexteHtml(a.description)}</span>
-      </span>
-      <span class="meta">${echapperTexteHtml(a.date)}</span>
-      <span class="arrow" aria-hidden="true">→</span>
-    </a>
-  `).join('');
+  grid.innerHTML = livres.map(a => {
+    const contenuTexte = (window.ARTICLES_CONTENU || {})[a.title] || a.description || '';
+    const temps = estimerTempsLecture(contenuTexte, '20 min');
+    const couverture = a.image
+      ? `<img src="${echapperTexteHtml(imageSure(a.image))}" alt="${echapperTexteHtml(a.title)}" loading="lazy">`
+      : `<div class="livre-cover-typo">
+           <span class="livre-cover-glyph" aria-hidden="true">ל</span>
+           <span class="livre-cover-title">${echapperTexteHtml(a.title)}</span>
+           <span class="livre-cover-ed">Éditions Laméd</span>
+         </div>`;
+    return `
+      <a href="${echapperTexteHtml(ancreLivre(a.title))}" class="livre-card">
+        <div class="livre-cover">${couverture}</div>
+        <div class="livre-body">
+          <span class="kicker-pill">Ouvrage</span>
+          <h3 class="livre-title">${echapperTexteHtml(a.title)}</h3>
+          <p class="livre-desc">${echapperTexteHtml(a.description)}</p>
+          <div class="livre-meta">
+            <span>${echapperTexteHtml(a.date)} · ${echapperTexteHtml(temps)}</span>
+            <span class="livre-cta">Lire l’ouvrage <span aria-hidden="true">→</span></span>
+          </div>
+        </div>
+      </a>
+    `;
+  }).join('');
 }
 
 function rendreVideos(){
@@ -2287,7 +2396,7 @@ function afficherArticle(title){
     ? 'Télécharger le document Word'
     : 'Télécharger le PDF';
 
-  const boutonTelecharger = (!article.lien && !fichierLocal) || /\.docx?(?:[?#]|$)/i.test(downloadUrl) ? '' : `
+  const boutonTelecharger = (!article.lien && !fichierLocal) ? '' : `
     <a class="btn-download" href="${echapperTexteHtml(downloadUrl)}" ${fichierLocal ? `download="${echapperTexteHtml(fichierLocal.split('/').pop())}"` : 'target="_blank" rel="noopener noreferrer'}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       ${libelleTelechargement}
@@ -2298,12 +2407,15 @@ function afficherArticle(title){
     const aSommaire = titres.length > 0;
     const tocHtml = aSommaire ? construireTocHtml(titres, idPrefixe) : '';
     const notesHtml = /<sup\b[^>]*\bnote-marque\b/i.test(contenuAvecIds) ? construireNotesHtml(idPrefixe) : '';
+    const imageDansTexte = livre && article.image
+      ? `<figure class="etude-figure-inline"><img src="${echapperTexteHtml(imageSure(article.image))}" alt="${echapperTexteHtml(article.title)}"><figcaption>${echapperTexteHtml(article.title)}</figcaption></figure>`
+      : '';
 
     const articleEl = document.createElement('article');
     articleEl.className = 'etude article-card';
     articleEl.id = 'carte-lire-article-' + idPrefixe;
     articleEl.innerHTML = `
-      ${article.image ? `<div class="article-article-img article-cover"><img src="${echapperTexteHtml(article.image)}" alt="${echapperTexteHtml(article.title)}" loading="lazy"></div>` : ''}
+      ${article.image && !livre ? `<div class="article-article-img article-cover"><img src="${echapperTexteHtml(article.image)}" alt="${echapperTexteHtml(article.title)}" loading="lazy"></div>` : ''}
       <div class="article-card-header">
         <div class="article-section">${echapperTexteHtml(article.category || 'Article')}</div>
         <h1 style="margin:12px 0 0; font-family:var(--font-serif); font-weight:400; font-size:36px; line-height:1.2;">${echapperTexteHtml(article.title)}</h1>
@@ -2314,7 +2426,7 @@ function afficherArticle(title){
       <div class="etude-layout${aSommaire ? '' : ' sans-sommaire'}">
         ${tocHtml}
         <div class="etude-content-col">
-          <div class="etude-article-corps">${contenuAvecIds}</div>
+          <div class="etude-article-corps">${imageDansTexte}${contenuAvecIds}</div>
         </div>
         ${notesHtml}
       </div>
@@ -2325,6 +2437,8 @@ function afficherArticle(title){
     activerNotesBasDePage(articleEl, idPrefixe);
     activerSurbrillanceToc(articleEl);
     activerActionsPartage(articleEl);
+    marquerLettrine(articleEl);
+    mettreAJourMetaLecture(livre ? 'reading-meta-livre' : 'reading-meta-article', contenuInterne, titres.length);
     definirMetaPartage({
       titre: 'Laméd — ' + article.title + (livre ? ' · Livre' : ' · Article'),
       description: article.description || article.category || '',
@@ -2352,6 +2466,7 @@ function afficherArticle(title){
   `;
 
   activerActionsPartage(container);
+  mettreAJourMetaLecture(livre ? 'reading-meta-livre' : 'reading-meta-article', article.description || '', 0);
 
   definirMetaPartage({
     titre: 'Laméd — ' + article.title + (livre ? ' · Livre' : ' · Article'),
@@ -2404,18 +2519,13 @@ function afficherOnglet(id){
     section.hidden = (section.id !== id);
   });
   const idMenu = id === 'lire-livre' ? 'livres' : (id === 'lire-article' ? 'articles' : (id === 'lire-etude' ? 'etudes' : id));
-  document.querySelectorAll('nav.header-nav a, nav.footer-nav a').forEach(a => {
+  document.querySelectorAll('nav.header-nav a, nav.footer-nav a, .mobile-drawer-nav a').forEach(a => {
     const actif = a.getAttribute('href') === '#' + idMenu;
     a.classList.toggle('active', actif);
     if(actif) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
-  // Sur téléphone, le menu défile horizontalement : ramener l'onglet actif en vue.
-  const navEntete = document.querySelector('nav.header-nav');
-  const lienActif = navEntete && navEntete.querySelector('a.active');
-  if(lienActif && navEntete.scrollWidth > navEntete.clientWidth){
-    navEntete.scrollTo({ left: Math.max(0, lienActif.offsetLeft - navEntete.offsetLeft - 16), behavior: 'smooth' });
-  }
+  if(typeof mettreAJourProgressionLecture === 'function') mettreAJourProgressionLecture();
 }
 
 function defilerVersElement(cible, comportement){
@@ -2555,14 +2665,16 @@ function afficherArchivesContenu(){
     const block = document.createElement('div');
     block.id = id;
     block.className = 'etude-archives-group';
-    block.style.marginTop = '40px';
     block.innerHTML = `
-      <h3 style="font-family:var(--font-serif); font-weight:400; font-size:24px; margin:0 0 16px;">${echapperTexteHtml(nom)}</h3>
-      <ul style="list-style:none; padding:0; margin:0;">
+      <h3>${echapperTexteHtml(nom)}</h3>
+      <ul class="etude-archives-list">
         ${d.items.map(item => `
-          <li style="padding:12px 0; border-top:1px solid var(--hairline);">
-            <a href="${echapperTexteHtml(item.lien)}" style="font-family:var(--font-serif); font-size:18px; text-decoration:none; color:var(--foreground);">${echapperTexteHtml(item.titre)}</a>
-            <span style="display:block; font-size:12px; color:var(--muted-foreground); margin-top:4px;">${echapperTexteHtml(item.type)} · ${echapperTexteHtml(item.date)}</span>
+          <li class="etude-archives-item">
+            <a href="${echapperTexteHtml(item.lien)}">${echapperTexteHtml(item.titre)}</a>
+            <span class="etude-archives-meta">
+              <span class="kicker-pill">${echapperTexteHtml(item.type)}</span>
+              <span>${echapperTexteHtml(item.date)}</span>
+            </span>
           </li>`).join('')}
       </ul>`;
     fragment.appendChild(block);
@@ -2599,28 +2711,11 @@ function initNewsletterPopup(){
     cadre.appendChild(closeBtn);
   }
 
-  // Le titre fourni par MailerLite contient une faute (« Newslette ») : on la corrige à l'affichage.
-  function corrigerTitre(){
-    popup.querySelectorAll('h4').forEach(titre => {
-      const parcours = document.createTreeWalker(titre, NodeFilter.SHOW_TEXT);
-      while(parcours.nextNode()){
-        const noeud = parcours.currentNode;
-        const corrige = noeud.data.replace(/\bNewslette\b/g, 'Newsletter');
-        if(corrige !== noeud.data) noeud.data = corrige;
-      }
-    });
-  }
-
-  function preparerFormulaire(){
-    placerCroixDansCadre();
-    corrigerTitre();
-  }
-
   openButtons.forEach(button => button.addEventListener('click', ouvrir));
   closeBtn.addEventListener('click', fermer);
-  const observateurFormulaire = new MutationObserver(preparerFormulaire);
+  const observateurFormulaire = new MutationObserver(placerCroixDansCadre);
   observateurFormulaire.observe(popup, { childList:true, subtree:true });
-  preparerFormulaire();
+  placerCroixDansCadre();
   timer = setTimeout(ouvrir, 10000);
 }
 
@@ -2672,7 +2767,7 @@ function initImageZoom(){
   modal.addEventListener('click', (event) => { if(event.target === modal) close(); });
 }
 
-/* ---------- Recherche dans le contenu ---------- */
+/* ---------- Recherche dans le contenu & modale palette ---------- */
 function normaliserTexte(t){
   return normaliserChaineComparaison(t);
 }
@@ -2715,24 +2810,46 @@ function construireIndexRecherche(){
 }
 
 function initRecherche(){
+  const modal = document.getElementById('search-modal');
+  const openBtn = document.getElementById('search-open-btn');
+  const closeBtn = document.getElementById('search-modal-close');
   const form = document.getElementById('site-search-form');
   const input = document.getElementById('site-search-input');
   const results = document.getElementById('site-search-results');
+  const hints = document.getElementById('search-hints');
   if(!form || !input || !results) return;
+
   const index = construireIndexRecherche();
   let resultatActif = -1;
+  let dernierFocus = null;
 
   function fermerResultats(){
     results.classList.remove('is-open');
     input.setAttribute('aria-expanded', 'false');
     input.removeAttribute('aria-activedescendant');
     resultatActif = -1;
+    if(hints) hints.hidden = false;
   }
 
-  function definirResultatActif(index){
+  function ouvrirRecherche(){
+    if(!modal) return;
+    dernierFocus = document.activeElement;
+    ouvrirModale(modal, input);
+    if(input.value.trim().length >= 2) afficherResultats(input.value.trim());
+  }
+
+  function fermerRecherche(){
+    if(modal && modal.classList.contains('is-open')){
+      fermerModale(modal);
+      if(dernierFocus && typeof dernierFocus.focus === 'function') dernierFocus.focus();
+      dernierFocus = null;
+    }
+  }
+
+  function definirResultatActif(idx){
     const options = Array.from(results.querySelectorAll('[role="option"]'));
     if(!options.length) return;
-    resultatActif = (index + options.length) % options.length;
+    resultatActif = (idx + options.length) % options.length;
     options.forEach((option, i) => option.setAttribute('aria-selected', String(i === resultatActif)));
     input.setAttribute('aria-activedescendant', options[resultatActif].id);
     options[resultatActif].scrollIntoView({ block: 'nearest' });
@@ -2755,21 +2872,31 @@ function initRecherche(){
     input.setAttribute('aria-expanded', 'true');
     input.removeAttribute('aria-activedescendant');
     resultatActif = -1;
+    if(hints) hints.hidden = true;
   }
+
+  if(openBtn) openBtn.addEventListener('click', ouvrirRecherche);
+  if(closeBtn) closeBtn.addEventListener('click', fermerRecherche);
+  if(modal) modal.addEventListener('click', (e) => { if(e.target === modal) fermerRecherche(); });
+
+  document.addEventListener('keydown', (e) => {
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
+      e.preventDefault();
+      if(modal && modal.classList.contains('is-open')) fermerRecherche();
+      else ouvrirRecherche();
+    }
+  });
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     afficherResultats(input.value.trim());
   });
   input.addEventListener('input', () => afficherResultats(input.value.trim()));
-  document.addEventListener('click', (e) => {
-    if(!form.parentElement.contains(e.target)) fermerResultats();
+  results.addEventListener('click', (e) => {
+    if(e.target.closest('a')) fermerRecherche();
   });
-  results.addEventListener('click', fermerResultats);
   input.addEventListener('keydown', (e) => {
-    if(e.key === 'Escape'){
-      fermerResultats();
-    } else if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
       e.preventDefault();
       if(!results.classList.contains('is-open')) afficherResultats(input.value.trim());
       definirResultatActif(resultatActif + (e.key === 'ArrowDown' ? 1 : -1));
@@ -2779,7 +2906,66 @@ function initRecherche(){
       if(option) option.click();
     }
   });
-  input.addEventListener('focus', () => { if(input.value.trim().length >= 2) afficherResultats(input.value.trim()); });
+}
+
+/* ---------- Popover préférences d'affichage ---------- */
+function initPrefsPopover(){
+  const btn = document.getElementById('prefs-toggle-btn');
+  const popover = document.getElementById('prefs-popover');
+  if(!btn || !popover) return;
+
+  function fermer(){
+    popover.classList.remove('is-open');
+    btn.setAttribute('aria-expanded', 'false');
+  }
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const ouvert = popover.classList.toggle('is-open');
+    btn.setAttribute('aria-expanded', String(ouvert));
+  });
+
+  document.addEventListener('click', (e) => {
+    if(popover.classList.contains('is-open') && !popover.contains(e.target) && !btn.contains(e.target)){
+      fermer();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && popover.classList.contains('is-open')){
+      fermer();
+      btn.focus();
+    }
+  });
+}
+
+/* ---------- Tiroir de navigation mobile ---------- */
+function initMobileDrawer(){
+  const drawer = document.getElementById('mobile-drawer');
+  const openBtn = document.getElementById('mobile-menu-open');
+  const closeBtn = document.getElementById('mobile-menu-close');
+  if(!drawer || !openBtn || !closeBtn) return;
+
+  function ouvrir(){
+    openBtn.setAttribute('aria-expanded', 'true');
+    ouvrirModale(drawer, closeBtn);
+  }
+
+  function fermer(){
+    fermerModale(drawer);
+    openBtn.setAttribute('aria-expanded', 'false');
+    openBtn.focus();
+  }
+
+  openBtn.addEventListener('click', ouvrir);
+  closeBtn.addEventListener('click', fermer);
+  drawer.addEventListener('click', (e) => { if(e.target === drawer) fermer(); });
+  drawer.querySelectorAll('a, [data-newsletter-open]').forEach(el => {
+    el.addEventListener('click', () => {
+      fermerModale(drawer);
+      openBtn.setAttribute('aria-expanded', 'false');
+    });
+  });
 }
 
 /* ---------- Taille de police ---------- */
@@ -2788,6 +2974,9 @@ function initTaillePolice(){
   const up = document.getElementById('font-size-up');
   const down = document.getElementById('font-size-down');
   const current = document.getElementById('font-size-current');
+  const extraUps = document.querySelectorAll('[data-font-action="up"]');
+  const extraDowns = document.querySelectorAll('[data-font-action="down"]');
+  const extraDisplays = document.querySelectorAll('[data-font-display]');
   if(!up || !down) return;
 
   const MIN_NIVEAU = -2;
@@ -2801,17 +2990,24 @@ function initTaillePolice(){
     html.dataset.fontSize = String(niveau);
     const sizes = {'-2':13,'-1':14.5,'0':16,'1':17.5,'2':19,'3':20.5};
     html.style.fontSize = (sizes[String(niveau)] || 16) + 'px';
+    const libelle = niveau > 0 ? 'A' + '+'.repeat(niveau) : (niveau < 0 ? 'A' + '−'.repeat(Math.abs(niveau)) : 'Aa');
+    const aria = niveau === 0 ? 'Taille de texte normale' : 'Taille de texte ajustée de ' + Math.abs(niveau) + ' niveau' + (Math.abs(niveau) > 1 ? 'x' : '');
     if(current){
-      current.textContent = niveau > 0 ? 'A' + '+'.repeat(niveau) : (niveau < 0 ? 'A' + '−'.repeat(Math.abs(niveau)) : 'Aa');
-      current.setAttribute('aria-label', niveau === 0 ? 'Taille de texte normale' : 'Taille de texte ajustée de ' + Math.abs(niveau) + ' niveau' + (Math.abs(niveau) > 1 ? 'x' : ''));
+      current.textContent = libelle;
+      current.setAttribute('aria-label', aria);
     }
+    extraDisplays.forEach(el => { el.textContent = libelle; });
     up.disabled = niveau === MAX_NIVEAU;
     down.disabled = niveau === MIN_NIVEAU;
+    extraUps.forEach(b => { b.disabled = niveau === MAX_NIVEAU; });
+    extraDowns.forEach(b => { b.disabled = niveau === MIN_NIVEAU; });
     try { localStorage.setItem('lamed-fs', String(niveau)); } catch(_){}
   }
 
   up.addEventListener('click', () => appliquer(niveau + 1));
   down.addEventListener('click', () => appliquer(niveau - 1));
+  extraUps.forEach(b => b.addEventListener('click', () => appliquer(niveau + 1)));
+  extraDowns.forEach(b => b.addEventListener('click', () => appliquer(niveau - 1)));
 }
 
 /* ---------- Lecture nocturne ---------- */
@@ -2819,6 +3015,8 @@ function initModeNuit(){
   const html = document.documentElement;
   const toggle = document.getElementById('theme-toggle');
   const label = document.getElementById('theme-toggle-label');
+  const syncBtns = document.querySelectorAll('[data-theme-sync]');
+  const syncLabels = document.querySelectorAll('[data-theme-label]');
   if(!toggle) return;
 
   let actif = false;
@@ -2831,10 +3029,161 @@ function initModeNuit(){
     toggle.setAttribute('aria-pressed', String(actif));
     toggle.setAttribute('aria-label', actif ? 'Désactiver le mode nuit' : 'Activer le mode nuit');
     if(label) label.textContent = actif ? 'Jour' : 'Nuit';
+    syncBtns.forEach(b => b.setAttribute('aria-pressed', String(actif)));
+    syncLabels.forEach(l => { l.textContent = actif ? 'Jour' : 'Nuit'; });
     try { localStorage.setItem('lamed-mode-nuit', String(actif)); } catch(_){}
   }
 
   toggle.addEventListener('click', () => appliquer(!actif));
+  syncBtns.forEach(b => b.addEventListener('click', () => appliquer(!actif)));
+}
+
+/* ---------- Popover instantané de note de bas de page ---------- */
+function initNotePopover(){
+  const popover = document.getElementById('note-popover');
+  const titre = document.getElementById('note-popover-title');
+  const body = document.getElementById('note-popover-body');
+  const jump = document.getElementById('note-popover-jump');
+  const closeBtn = document.getElementById('note-popover-close');
+  if(!popover || !titre || !body || !jump || !closeBtn) return;
+
+  let declencheurActif = null;
+
+  function fermer(){
+    popover.classList.remove('is-open');
+    popover.hidden = true;
+    declencheurActif = null;
+  }
+
+  function remplirCorps(texte){
+    body.textContent = '';
+    const urlPattern = /(?:https?:\/\/|www\.)[^\s<>"']+/g;
+    let pos = 0;
+    let m;
+    while((m = urlPattern.exec(texte)) !== null){
+      body.append(document.createTextNode(texte.slice(pos, m.index)));
+      const a = document.createElement('a');
+      a.href = m[0].startsWith('www.') ? `https://${m[0]}` : m[0];
+      a.textContent = m[0];
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      body.append(a);
+      pos = m.index + m[0].length;
+    }
+    body.append(document.createTextNode(texte.slice(pos)));
+  }
+
+  document.addEventListener('click', (event) => {
+    const lien = event.target instanceof Element ? event.target.closest('sup.note-marque a') : null;
+    if(!lien){
+      if(popover.classList.contains('is-open') && !popover.contains(event.target)) fermer();
+      return;
+    }
+    const sup = lien.closest('sup.note-marque');
+    const texte = (sup?.getAttribute('data-note') || '').trim();
+    if(!texte) return;
+    event.preventDefault();
+
+    if(declencheurActif === lien && popover.classList.contains('is-open')){
+      fermer();
+      return;
+    }
+
+    declencheurActif = lien;
+    titre.textContent = 'Note ' + (lien.textContent || '').trim();
+    remplirCorps(texte);
+    jump.setAttribute('href', lien.getAttribute('href') || '#');
+    popover.hidden = false;
+    popover.classList.add('is-open');
+
+    const rect = lien.getBoundingClientRect();
+    const popRect = popover.getBoundingClientRect();
+    const gauche = Math.min(Math.max(16, rect.left - 24), window.innerWidth - popRect.width - 16);
+    const auDessus = rect.top - popRect.height - 12;
+    const haut = auDessus > 84 ? auDessus : Math.min(window.innerHeight - popRect.height - 16, rect.bottom + 10);
+    popover.style.left = gauche + 'px';
+    popover.style.top = haut + 'px';
+  });
+
+  closeBtn.addEventListener('click', fermer);
+  jump.addEventListener('click', () => fermer());
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && popover.classList.contains('is-open')) fermer();
+  });
+  window.addEventListener('resize', fermer, { passive: true });
+  window.addEventListener('scroll', fermer, { passive: true });
+}
+
+/* ---------- Fil de progression de lecture universel ---------- */
+function mettreAJourProgressionLecture(){
+  const barre = document.getElementById('reading-progress');
+  if(!barre) return;
+  const pageActive = document.querySelector('.onglet:not([hidden])');
+  const enLecture = pageActive && (pageActive.id === 'lire-etude' || pageActive.id === 'lire-article' || pageActive.id === 'lire-livre');
+  if(!enLecture){
+    barre.classList.remove('is-active');
+    barre.style.transform = 'scaleX(0)';
+    return;
+  }
+  const hauteur = document.documentElement.scrollHeight - window.innerHeight;
+  const ratio = hauteur > 0 ? Math.min(1, Math.max(0, window.scrollY / hauteur)) : 0;
+  barre.classList.add('is-active');
+  barre.style.transform = `scaleX(${ratio.toFixed(4)})`;
+}
+
+function initReadingProgress(){
+  window.addEventListener('scroll', mettreAJourProgressionLecture, { passive: true });
+  window.addEventListener('resize', mettreAJourProgressionLecture, { passive: true });
+  mettreAJourProgressionLecture();
+}
+
+/* ---------- Modale Mentions légales & Confidentialité ---------- */
+function initLegalModal(){
+  const modal = document.getElementById('legal-modal');
+  const closeBtn = document.getElementById('legal-modal-close');
+  const titleEl = document.getElementById('legal-modal-title');
+  const bodyEl = document.getElementById('legal-modal-body');
+  if(!modal || !closeBtn || !titleEl || !bodyEl) return;
+
+  const CONTENUS = {
+    mentions: {
+      titre: 'Mentions légales',
+      html: `
+        <p><strong>Éditeur :</strong> Laméd — média indépendant dédié à l’étude des Écritures bibliques et à la diffusion gratuite d’articles, d’études et d’ouvrages doctrinaux.</p>
+        <p><strong>Contact :</strong> <a href="mailto:contact@lecentre-lamed.org">contact@lecentre-lamed.org</a></p>
+        <p><strong>Gratuité :</strong> L’ensemble des contenus publiés sur Laméd est mis à disposition gratuitement, conformément à Matthieu 10 : 8 (« Vous avez reçu gratuitement, donnez gratuitement »). Aucune publicité ni vente de contenu n’est pratiquée sur cette plateforme.</p>
+      `
+    },
+    confidentialite: {
+      titre: 'Confidentialité',
+      html: `
+        <p><strong>Préférences locales :</strong> Vos réglages de confort de lecture (taille du texte et mode nuit/jour) sont conservés uniquement dans le stockage local de votre navigateur.</p>
+        <p><strong>Newsletter :</strong> Lorsque vous vous inscrivez volontairement à la Lettre de Laméd, votre adresse e-mail est utilisée exclusivement pour vous informer des nouvelles parutions. Chaque envoi comporte un lien de désinscription en un clic.</p>
+        <p><strong>Mesure d’audience :</strong> Le site s’appuie sur Cloudflare Web Analytics afin de mesurer la fréquentation globale de manière agrégée, sans profilage publicitaire.</p>
+      `
+    }
+  };
+
+  let dernierFocus = null;
+
+  function fermer(){
+    fermerModale(modal);
+    if(dernierFocus && typeof dernierFocus.focus === 'function') dernierFocus.focus();
+  }
+
+  document.querySelectorAll('[data-legal-open]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cle = btn.getAttribute('data-legal-open');
+      const data = CONTENUS[cle] || CONTENUS.mentions;
+      dernierFocus = btn;
+      titleEl.textContent = data.titre;
+      bodyEl.innerHTML = data.html;
+      ouvrirModale(modal, closeBtn);
+    });
+  });
+
+  closeBtn.addEventListener('click', fermer);
+  modal.addEventListener('click', (e) => { if(e.target === modal) fermer(); });
 }
 
 /* ---------- Bouton « retour en haut » ---------- */
@@ -2853,7 +3202,12 @@ function initRetourHaut(){
 }
 
 initRecherche();
+initPrefsPopover();
+initMobileDrawer();
 initTaillePolice();
 initModeNuit();
+initNotePopover();
+initReadingProgress();
+initLegalModal();
 initRetourHaut();
 activerAncresInternes();

@@ -19,7 +19,7 @@ for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
 
   if (src) {
     if (/^https?:\/\//i.test(src[1])) continue;
-    const scriptPath = path.resolve(root, src[1].split(/[?#]/)[0]);
+    const scriptPath = path.resolve(root, src[1]);
     if (!fs.existsSync(scriptPath)) {
       throw new Error(`Script introuvable : ${src[1]}`);
     }
