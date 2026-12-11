@@ -1054,6 +1054,10 @@ window.formaterArticleTexte = function(texte, options = {}) {
   const echapper = function(valeur) {
     return valeur.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   };
+  // Les manuscrits texte peuvent entourer un passage de ** pour le mettre en gras.
+  const mettreEnGras = function(valeur) {
+    return valeur.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  };
   const ajouterNoteBym = function(valeur) {
     if(estTempsDesNations) return valeur.replace(/\s*—\s*BYM1\b/g, ' — BYM');
     return valeur.replace(/\s*—\s*BYM1\b/g, ' — BYM<sup class="note-marque" tabindex="0" data-note="BYM : Bible de Yéhoshoua ha-Mashiyah, version citée dans cet article.">1</sup>');
@@ -1108,7 +1112,7 @@ window.formaterArticleTexte = function(texte, options = {}) {
   lignes.forEach(function(brut) {
     const ligne = brut.trim();
     if(!ligne) { fermerListe(); return; }
-    const contenu = ajouterNotesManuscrit(ajouterNotesTempsDesNations(ajouterNoteBym(echapper(ligne))));
+    const contenu = ajouterNotesManuscrit(ajouterNotesTempsDesNations(ajouterNoteBym(mettreEnGras(echapper(ligne)))));
 
     if(/^##\s+/.test(ligne)) {
       fermerListe();
@@ -1148,9 +1152,9 @@ window.formaterArticleTexte = function(texte, options = {}) {
     fermerListe();
     const citation = ligne.match(/^«\s*(.*?)\s*»\s*(\[\[FNE:\d+\]\])?\s*(?:\.?\s*\((.+)\))?\s*[.;]?$/);
     if(citation) {
-      const texteCitation = ajouterNotesManuscrit(ajouterNotesTempsDesNations(echapper(citation[1])));
+      const texteCitation = ajouterNotesManuscrit(ajouterNotesTempsDesNations(mettreEnGras(echapper(citation[1]))));
       const noteCitation = citation[2] ? ajouterNotesManuscrit(citation[2]) : '';
-      const reference = citation[3] ? '<cite>' + ajouterNotesManuscrit(ajouterNotesTempsDesNations(ajouterNoteBym(echapper(citation[3])))) + '</cite>' : '';
+      const reference = citation[3] ? '<cite>' + ajouterNotesManuscrit(ajouterNotesTempsDesNations(ajouterNoteBym(mettreEnGras(echapper(citation[3]))))) + '</cite>' : '';
       html.push('<blockquote><p>« ' + texteCitation + ' »' + noteCitation + '</p>' + reference + '</blockquote>');
       return;
     }

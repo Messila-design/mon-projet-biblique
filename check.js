@@ -29,6 +29,23 @@ for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
   }
 }
 
+const contexteFormateur = { window: {} };
+vm.runInNewContext(
+  fs.readFileSync(path.join(root, 'articles-contenu.js'), 'utf8'),
+  contexteFormateur,
+  { filename: 'articles-contenu.js' }
+);
+const texteFormate = contexteFormateur.window.formaterArticleTexte('**Nom <auteur>**');
+if (!texteFormate.includes('<strong>Nom &lt;auteur&gt;</strong>') || texteFormate.includes('**')) {
+  throw new Error('Le balisage **...** doit mettre le texte en gras sans interpréter le HTML.');
+}
+const manuscritMuse = fs.readFileSync(path.join(root, '3 - Livres', 'muse-ique.txt'), 'utf8');
+const signatureFormatee = contexteFormateur.window.formaterArticleTexte(manuscritMuse);
+if (!signatureFormatee.includes('<strong>Votre frère Junior Fritz MOUSSODOU MIHINDOU</strong>')) {
+  throw new Error('La signature de MUSE-ique doit être mise en gras par le formateur des manuscrits.');
+}
+checks += 2;
+
 const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/gi)].map(match => match[1]));
 const duplicateIds = [...ids].filter(id => (html.match(new RegExp(`\\bid=["']${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']`, 'gi')) || []).length > 1);
 if (duplicateIds.length) {
