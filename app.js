@@ -1522,13 +1522,11 @@ function rendreEtudes(){
   if(!list) return;
 
   const toutes = [...ETUDES_BIBLIQUES].sort((a, b) => parseDateFr(b.date) - parseDateFr(a.date));
-  const avecPdf = toutes.filter(e => Boolean(e.telechargement));
 
   if(filters){
     const options = [
-      { id: 'toutes', label: 'Toutes', count: toutes.length },
-      { id: 'pdf', label: 'Avec PDF', count: avecPdf.length }
-    ].filter(opt => opt.id === 'toutes' || opt.count > 0);
+      { id: 'toutes', label: 'Toutes', count: toutes.length }
+    ];
 
     filters.innerHTML = options.map(opt => `
       <button type="button" class="filter-pill${filtreEtudesActif === opt.id ? ' is-active' : ''}" data-etude-filter="${opt.id}" aria-pressed="${filtreEtudesActif === opt.id}">
@@ -1545,7 +1543,7 @@ function rendreEtudes(){
     });
   }
 
-  const etudesTriees = filtreEtudesActif === 'pdf' ? avecPdf : toutes;
+  const etudesTriees = toutes;
   list.innerHTML = etudesTriees.map((e, i) => {
     const temps = estimerTempsLecture(e.contenu, '20 min');
     return `
