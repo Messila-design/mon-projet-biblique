@@ -1196,7 +1196,7 @@ const ARTICLES_A_VENIR = [
 ];
 
 const LIVRES = [
-  { id: "muse-ique-ou-culte-a-yhwh", title: "Muse-ique ou Culte à YHWH", category: "Les Livres", description: "Un discernement biblique entre l'inspiration musicale profane (la « muse ») et le véritable culte rendu à YHWH dans l'adoration.", date: "04/07/2026", lien: "https://drive.google.com/file/d/12xjIwO-1aFAbfIqO9YFmZ6DIKekcpxB6/view?usp=drive_link", image: "images/Gemini_Generated_Image_4ec85d4ec85d4ec8.jpeg", source: "3 - Livres/muse-ique.txt", fichier: "3 - Livres/MUSE-ique.docx", telechargementLabel: "Télécharger le PDF" },
+  { id: "muse-ique-ou-culte-a-yhwh", title: "Muse-ique ou Culte à YHWH", category: "Les Livres", description: "Un discernement biblique entre l'inspiration musicale profane (la « muse ») et le véritable culte rendu à YHWH dans l'adoration.", date: "04/07/2026", lien: "https://drive.google.com/file/d/12xjIwO-1aFAbfIqO9YFmZ6DIKekcpxB6/view?usp=drive_link", image: "images/Gemini_Generated_Image_4ec85d4ec85d4ec8.jpeg", imageEnTete: true, source: "3 - Livres/muse-ique.txt", fichier: "3 - Livres/MUSE-ique.docx", telechargementLabel: "Télécharger le PDF" },
   { title: "La puissance par la prière", category: "Les Livres", description: "Un ouvrage d’Edward McKendree Bounds consacré à la prière et à sa place dans la vie chrétienne.", date: "28/10/2026", image: "images/aaron-burden-lPCu8HnGU2E-unsplash.jpg", source: "Textes/puissance-par-la-priere.txt", lien: "https://drive.google.com/file/d/1XuOzc3qczBGICQOHMh_wj0fKgcAYhHcE/view?usp=drive_link" },
   { id: "de-l-islam-a-jesus", title: "De l'islam à JESUS- Mon œuvre est pour le Roi!", category: "Les Livres", description: "Un témoignage de l’islam à Jésus-Christ et de l’engagement de l’auteur au service du Roi.", date: "10/11/2026", image: "images/kelly-sikkema-NXv3XcMyDy0-unsplash.jpg", source: "3 - Livres/de-l-islam-a-jesus.txt", notes: { 1: "Bus dont l’accès a été rendu gratuit durant la période du Covid-19.", 2: "Romains 1:17.", 3: "Lycée et collège pour Yehoshoua." }, fichier: "3 - Livres/De l'islam à JESUS- Mon œuvre est pour le Roi!.pdf" },
 ];
@@ -2409,8 +2409,11 @@ function afficherArticle(title){
     const aSommaire = titres.length > 0;
     const tocHtml = aSommaire ? construireTocHtml(titres, idPrefixe) : '';
     const notesHtml = /<sup\b[^>]*\bnote-marque\b/i.test(contenuAvecIds) ? construireNotesHtml(idPrefixe) : '';
-    const imageDansTexte = livre && article.image
+    const imageDansTexte = livre && article.image && !article.imageEnTete
       ? `<figure class="etude-figure-inline"><img src="${echapperTexteHtml(imageSure(article.image))}" alt="${echapperTexteHtml(article.title)}"><figcaption>${echapperTexteHtml(article.title)}</figcaption></figure>`
+      : '';
+    const imageEntete = livre && article.image && article.imageEnTete
+      ? `<div class="article-article-img article-cover"><img src="${echapperTexteHtml(imageSure(article.image))}" alt="${echapperTexteHtml(article.title)}" loading="lazy"></div>`
       : '';
 
     const articleEl = document.createElement('article');
@@ -2418,6 +2421,7 @@ function afficherArticle(title){
     articleEl.id = 'carte-lire-article-' + idPrefixe;
     articleEl.innerHTML = `
       ${article.image && !livre ? `<div class="article-article-img article-cover"><img src="${echapperTexteHtml(article.image)}" alt="${echapperTexteHtml(article.title)}" loading="lazy"></div>` : ''}
+      ${imageEntete}
       <div class="article-card-header">
         <div class="article-section">${echapperTexteHtml(article.category || 'Article')}</div>
         <h1 style="margin:12px 0 0; font-family:var(--font-serif); font-weight:400; font-size:36px; line-height:1.2;">${echapperTexteHtml(article.title)}</h1>
